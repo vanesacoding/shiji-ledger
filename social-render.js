@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const U=window.UI,L=window.Ledger,S=window.Social,e=U.esc;
-  const V=window.SocialView={period:'all',direction:'',person:'',project:'',search:'',tab:'records',page:1,peoplePage:1,projectPage:1,favorFiltersOpen:false,reminderTab:'dates',reminderPage:1,reminderScope:'all',reminderMonth:L.localDate().slice(0,7),reminderDay:'',calendarOpen:false,insightsOpen:!window.matchMedia?.('(max-width: 700px)').matches,statView:'trend'};
+  const V=window.SocialView={period:'all',direction:'',person:'',project:'',search:'',tab:'records',page:1,peoplePage:1,projectPage:1,favorFiltersOpen:false,reminderTab:'dates',reminderPage:1,reminderScope:'all',reminderMonth:L.localDate().slice(0,7),reminderDay:'',calendarOpen:false,statView:'trend'};
   const smallScreen=()=>!!window.matchMedia?.('(max-width: 700px)').matches;
   const pageSize=()=>smallScreen()?6:10;
   const personName=(state,id)=>state.people.find(person=>person.id===id)?.name||'未关联联系人';
@@ -159,8 +159,8 @@
     const entries=U.sortEntries(L.monthEntries(state.entries,month)),stats=L.totals(entries);
     const limit=smallScreen()?6:8;
     const graph=V.statView==='category'?quickCategories(entries,stats):V.statView==='comparison'?quickComparison(stats):quickTrend(entries,month,stats);
-    return `<div class="ledger-snapshot ${V.insightsOpen?'with-stats':''}"><section class="ledger-balance" aria-label="本月收支"><div class="balance-primary"><span>本月支出</span><strong>¥ ${L.money(stats.expense)}</strong></div><div class="balance-secondary"><span>收入 <strong>¥ ${L.money(stats.income)}</strong></span><span>结余 <strong>¥ ${L.money(stats.balance)}</strong></span></div><button class="text-button insights-toggle" data-action="toggle-insights" aria-expanded="${V.insightsOpen}" aria-controls="monthly-insights">${icon('pie')}${V.insightsOpen?'收起图表':'查看图表'} ${icon(V.insightsOpen?'up':'down')}</button></section>
-      <section id="monthly-insights" class="quick-stats" aria-label="记账可视化统计" ${V.insightsOpen?'':'hidden'}><div class="quick-stat-tabs" role="group" aria-label="统计图表类型">${[['trend','支出趋势'],['category','分类占比'],['comparison','收支对比']].map(([value,label])=>`<button class="${V.statView===value?'active':''}" data-action="stat-view" data-stat-view="${value}" aria-pressed="${V.statView===value}">${label}</button>`).join('')}</div><div class="quick-stat-body">${graph}</div></section></div>
+    return `<div class="ledger-snapshot with-stats"><section class="ledger-balance" aria-label="本月收支"><div class="balance-primary"><span>本月支出</span><strong>¥ ${L.money(stats.expense)}</strong></div><div class="balance-secondary"><span>收入 <strong>¥ ${L.money(stats.income)}</strong></span><span>结余 <strong>¥ ${L.money(stats.balance)}</strong></span></div></section>
+      <section id="monthly-insights" class="quick-stats" aria-label="记账可视化统计"><div class="quick-stat-tabs" role="group" aria-label="统计图表类型">${[['trend','支出趋势'],['category','分类占比'],['comparison','收支对比']].map(([value,label])=>`<button class="${V.statView===value?'active':''}" data-action="stat-view" data-stat-view="${value}" aria-pressed="${V.statView===value}">${label}</button>`).join('')}</div><div class="quick-stat-body">${graph}</div></section></div>
       <section class="activity-section"><div class="activity-heading"><h2>最近流水 <small>按记录时间</small></h2><a href="#transactions" class="text-button">全部账单 ${icon('arrow')}</a></div>${entries.length?dailyRows(entries.slice(0,limit)):U.empty()}${entries.length>limit?`<a href="#transactions" class="more-records">查看全部 ${entries.length} 笔 ${icon('arrow')}</a>`:''}</section>`;
   }
   function personDetail(state,id) {

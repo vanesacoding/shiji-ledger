@@ -366,6 +366,12 @@ html:has(#calendar-dialog[open]),body:has(#calendar-dialog[open]) { overflow:hid
 .calendar-preview-alternative { margin-top:16px; min-height:36px; }
 
 .usage-guide-launcher { display:inline-flex; align-items:center; gap:5px; color:#818171; font-size:11px; white-space:nowrap; min-height:36px; padding:0 5px; }
+.install-icon-help { border-top:1px solid var(--line); margin-top:16px; padding-top:13px; color:var(--muted); font-size:11px; }
+.install-dialog .dialog-header { position:sticky; top:0; background:var(--surface); z-index:2; padding-bottom:10px; }
+.install-icon-help>summary { display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; list-style:none; min-height:32px; }
+.install-icon-help>summary::-webkit-details-marker { display:none; }
+.install-icon-help>summary .icon { width:13px; height:13px; }
+.install-icon-help>p { margin:9px 0 0; line-height:1.85; }
 .usage-guide-launcher:hover { color:#272725; }
 .usage-guide-launcher>span { display:grid; place-items:center; width:14px; height:14px; border:1px solid #b6b6a6; border-radius:50%; font-size:10px; line-height:1; }
 .usage-guide-dialog { width:510px; max-height:82dvh; padding:24px; }

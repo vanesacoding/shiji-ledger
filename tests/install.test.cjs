@@ -34,7 +34,8 @@ test('系统窗口失败后恢复可操作状态，供界面切回手动引导',
 });
 test('用户接受安装不冒充安装完成，实际完成事件才隐藏入口',async()=>{
   const installer=Installation.create(),event=offer();installer.offer(event);await installer.install();
-  assert.equal(installer.state().installed,false);installer.markInstalled();
+  assert.equal(installer.state().installed,false);assert.equal(installer.state().requested,true);installer.markInstalled();
+  assert.equal(installer.state().requested,false);
   assert.equal(installer.state().installed,true);assert.equal(installer.state().canPrompt,false);
   const later=offer();installer.offer(later);assert.equal(installer.state().canPrompt,false);
   assert.deepEqual(await installer.install(),{outcome:'installed'});assert.equal(later.calls,0);

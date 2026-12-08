@@ -251,7 +251,6 @@
     },
     'favor-previous':()=>{V.page=Math.max(1,V.page-1);B.render();}, 'favor-next':()=>{V.page++;B.render();},
     'toggle-favor-filters':()=>{V.favorFiltersOpen=!V.favorFiltersOpen;B.render();},
-    'toggle-insights':()=>{V.insightsOpen=!V.insightsOpen;B.render();$('[data-action="toggle-insights"]').focus({preventScroll:true});},
     'stat-view':button=>{if(!['trend','category','comparison'].includes(button.dataset.statView))return;V.statView=button.dataset.statView;B.render();$(`[data-stat-view="${V.statView}"]`).focus({preventScroll:true});},
     'reset-reminder-scope':()=>{V.reminderScope='all';V.reminderDay='';B.render();},
     'reset-favor-filters':()=>{Object.assign(V,{person:'',period:'all',direction:'',search:'',page:1});B.render();},

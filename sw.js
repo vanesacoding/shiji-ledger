@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_VERSION='shiji-shell-dev-0.5.2-1';
+const CACHE_VERSION='shiji-shell-dev-0.5.3-1';
 const APP_FILES=['./','index.html','styles.css','sketch.css','heytea.css','lunar-data.js','lunar.js','LICENSE.lunar-data.txt','core.js','icons.js','paper.js','render.js','app.js','social-core.js','social-render.js','social.js','calendar-tools.js','calendar-ui.js','install-core.js','pwa.js','guide.js','favicon.svg','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable.png','icons/apple-touch-icon.png'];
 const SCOPE=new URL(self.registration.scope);
 const CACHE_PREFIX='shiji-shell:'+SCOPE.pathname+':';
