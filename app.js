@@ -11,14 +11,14 @@
   try {
     lastRaw=localStorage.getItem(KEY);
     if (lastRaw===null) {
-      state=L.makeDemo();
+      state=L.makeEmpty();
       try { const raw=JSON.stringify(state); localStorage.setItem(KEY,raw); lastRaw=raw; }
       catch { temporary=true; }
     } else {
       try { state=L.validateState(JSON.parse(lastRaw)); }
       catch { corruptRaw=lastRaw; state=L.makeEmpty(); }
     }
-  } catch { temporary=true; state=L.makeDemo(); }
+  } catch { temporary=true; state=L.makeEmpty(); }
 
   function toast(message) {
     clearTimeout(toastTimer);
@@ -70,6 +70,7 @@
     document.title=`${info[0]} · 拾记`;
     $('#sidebar-book-name').textContent=state.bookName;
     $('#demo-label').hidden=!state.demo;
+    $('#demo-notice').hidden=!state.demo||view==='settings';
     $('#page-title').innerHTML=window.Paper?window.Paper.heading(view,info[1]):U.esc(info[1]);
     let doodle=$('#page-doodle');
     if(!doodle){doodle=document.createElement('span');doodle.id='page-doodle';doodle.setAttribute('aria-hidden','true');$('.page-title-wrap').append(doodle);}
@@ -100,6 +101,10 @@
   function changeMonth(next) {
     if (!L.validMonth(next)) return;
     month=next; filters.date=''; page=1; render();
+  }
+  function resetBookView() {
+    month=L.localDate().slice(0,7); page=1; filters={search:'',type:'',category:'',account:''};
+    Object.assign(window.SocialView,{period:'all',direction:'',person:'',project:'',search:'',tab:'records',page:1,peoplePage:1,projectPage:1,favorFiltersOpen:false,reminderTab:'dates',reminderPage:1,reminderScope:'all',reminderMonth:month,reminderDay:''});
   }
   function drawCategories() {
     $('#category-picker').innerHTML=L.CATEGORIES.filter(item=>item.type===entryType).map(item=>`<button type="button" class="category-option ${entryCategory===item.id?'active':''}" data-category-id="${item.id}" aria-pressed="${entryCategory===item.id}">${icon(item.icon)}<span>${item.name}</span></button>`).join('');
@@ -177,6 +182,7 @@
     pendingConfirm=callback;
     $('#confirm-title').textContent=title;
     $('#confirm-message').textContent=message;
+    $('#confirm-backup').hidden=true;
     $('#confirm-button').textContent=label;
     $('#confirm-button').className=destructive?'button destructive':'button primary';
     $('#confirm-dialog').showModal();
@@ -224,17 +230,23 @@
         persist(next); $('#entry-dialog').close(); render(); toast('这笔账单已删除');
       });
     },
-    'clear-data':()=>confirmAction('清空全部账本数据？','账单、人情往来、联系人、提醒和预算都会清空，名称与配色会保留。建议先下载备份。此操作无法撤销。','清空账本',()=>{
-      const next=L.makeEmpty(); next.bookName=state.bookName; next.theme=state.theme;
-      persist(next); page=1; render(); toast('账本已清空');
-    }),
+    'clear-data':()=>{
+      confirmAction('开始空白账本？','将清空当前全部账单、人情、联系人、提醒和预算，包括示例及你新增的记录。账本名称和配色保留。需要保留的内容请先下载备份，清空后无法撤销。','清空并开始',()=>{
+        const next=L.makeEmpty(); next.bookName=state.bookName; next.theme=state.theme;
+        persist(next); resetBookView(); render(); toast('空白账本已就绪，可以开始记录');
+      });
+      $('#confirm-backup').hidden=false;
+    },
     'rebuild-data':()=>confirmAction('重建空白账本？','这会替换当前无法读取的数据。请先下载原始数据，以便保留恢复的机会。','重建账本',()=>{
       persist(L.makeEmpty(),true); render(); toast('空白账本已创建');
     }),
-    'reset-demo':()=>confirmAction('重新体验演示账本？','当前的账单和预算会被示例数据替换。建议先下载备份。','载入示例',()=>{
-      const next=L.makeDemo(); next.bookName=state.bookName; next.theme=state.theme;
-      persist(next); month=L.localDate().slice(0,7); filters={search:'',type:'',category:'',account:''}; page=1; render(); toast('示例账本已就绪');
-    })
+    'reset-demo':()=>{
+      confirmAction('体验精简示例？','载入 3 笔流水、2 笔人情、1 位联系人、1 项提醒及示例预算。会替换当前全部账本内容，请先备份需要保留的数据。','载入示例',()=>{
+        const next=L.makeDemo(); next.bookName=state.bookName; next.theme=state.theme;
+        persist(next); resetBookView(); location.hash='overview'; render(); toast('精简示例已就绪');
+      });
+      $('#confirm-backup').hidden=false;
+    }
   };
   document.addEventListener('click',event=>{
     document.querySelectorAll('details[open]').forEach(menu=>{

@@ -16,6 +16,9 @@ body { font-size:13px; color:var(--ink); }
 .nav-count { background:#ede4a9; color:#57523b; }
 .book-menu summary { color:#777771; }
 .demo-badge { color:#8b887d; border-color:#dedcd4; }
+.demo-notice { display:flex; align-items:center; justify-content:space-between; gap:12px; border:1px solid var(--line); border-radius:5px; padding:4px 12px; margin:0 0 16px; color:var(--muted); font-size:11px; }
+.demo-notice .text-button { min-height:36px; font-size:11px; color:var(--ink); }
+#confirm-backup { margin:0 0 12px; min-height:36px; }
 .main { max-width:1064px; }
 .page-header { margin:31px 0 25px; min-height:58px; }
 .page-title-wrap { gap:9px; }

@@ -29,11 +29,11 @@ test('示例数据按当前日期生成，不放入未来的记录', () => {
 test('收入、支出、结余和分类金额保持一致', () => {
   const entries = L.monthEntries(L.makeDemo('2026-12-08').entries, '2026-12');
   const totals = L.totals(entries);
-  assert.equal(totals.income, 1862680);
+  assert.equal(totals.income, 800000);
   assert.equal(totals.balance, totals.income - totals.expense);
   assert.equal(L.categoryTotals(entries).reduce((sum, item) => sum + item.amount, 0), totals.expense);
-  assert.equal(totals.count, 25);
-  assert.equal(totals.expenseCount, 23);
+  assert.equal(totals.count, 3);
+  assert.equal(totals.expenseCount, 2);
 });
 test('备份导入导出往返保留所有账单与预算', () => {
   const state = L.makeDemo('2026-12-08');
@@ -44,7 +44,7 @@ test('导入时拒绝重复编号和分类与类型不匹配', () => {
   state.entries.push({ ...state.entries[0] });
   assert.throws(() => L.validateState(state), /编号/);
   state.entries.pop();
-  state.entries[0].type = 'income';
+  state.entries[0].type = state.entries[0].type==='income'?'expense':'income';
   assert.throws(() => L.validateState(state), /账单/);
 });
 test('导入时拒绝非法日期、浮点分与负数', () => {
@@ -74,4 +74,25 @@ test('空账本保持为空，不会被再次填充示例', () => {
   assert.deepEqual(state.entries, []);
   assert.equal(state.demo, false);
   assert.deepEqual(L.totals(state.entries), {income:0,expense:0,count:0,expenseCount:0,balance:0});
+});
+
+test('按需体验的示例保持精简，月初和跨年也不会增加历史流水', () => {
+  for (const today of ['2026-12-01','2026-12-08','2026-12-31','2027-01-01','2028-02-29']) {
+    const state=L.validateState(L.makeDemo(today));
+    assert.equal(state.entries.length,3);
+    assert.ok(state.entries.every(entry=>entry.date.startsWith(today.slice(0,7))&&entry.date<=today));
+    assert.equal(state.favors.length,2);
+    assert.equal(state.people.length,1);
+    assert.equal(state.reminders.length,1);
+    assert.equal(state.demo,true);
+  }
+});
+
+test('旧版大示例与用户后来新增、修改的记录在升级时完整保留', () => {
+  const legacy=L.clone(require('./fixtures/legacy-demo.json'));
+  legacy.entries[0].note='我后来改过的房租';
+  legacy.entries.push({...legacy.entries[0],id:'my-own-entry',amount:1234,note:'我自己的账单'});
+  legacy.people[0].name='我自己的联系人';
+  legacy.reminders[0].note='我自己填写的备忘';
+  assert.deepEqual(L.validateState(legacy),legacy);
 });

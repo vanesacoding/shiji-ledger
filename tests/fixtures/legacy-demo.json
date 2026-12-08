@@ -1,0 +1,468 @@
+{
+  "version": 3,
+  "bookName": "我的账本",
+  "theme": "sage",
+  "entries": [
+    {
+      "id": "demo-0",
+      "date": "2026-12-01",
+      "type": "expense",
+      "category": "home",
+      "amount": 280000,
+      "note": "本月房租",
+      "account": "银行卡",
+      "createdAt": "2026-12-01T09:30:00"
+    },
+    {
+      "id": "demo-1",
+      "date": "2026-12-01",
+      "type": "income",
+      "category": "salary",
+      "amount": 1850000,
+      "note": "认真工作的回报",
+      "account": "银行卡",
+      "createdAt": "2026-12-01T10:30:00"
+    },
+    {
+      "id": "demo-2",
+      "date": "2026-12-01",
+      "type": "expense",
+      "category": "food",
+      "amount": 2650,
+      "note": "一碗热乎的牛肉面",
+      "account": "微信支付",
+      "createdAt": "2026-12-01T11:30:00"
+    },
+    {
+      "id": "demo-3",
+      "date": "2026-12-02",
+      "type": "expense",
+      "category": "food",
+      "amount": 3850,
+      "note": "工作日的午饭",
+      "account": "微信支付",
+      "createdAt": "2026-12-02T12:30:00"
+    },
+    {
+      "id": "demo-4",
+      "date": "2026-12-02",
+      "type": "expense",
+      "category": "transport",
+      "amount": 600,
+      "note": "地铁通勤",
+      "account": "支付宝",
+      "createdAt": "2026-12-02T13:30:00"
+    },
+    {
+      "id": "demo-5",
+      "date": "2026-12-02",
+      "type": "expense",
+      "category": "shopping",
+      "amount": 28900,
+      "note": "给冬天添一件毛衣",
+      "account": "支付宝",
+      "createdAt": "2026-12-02T14:30:00"
+    },
+    {
+      "id": "demo-6",
+      "date": "2026-12-03",
+      "type": "expense",
+      "category": "food",
+      "amount": 3200,
+      "note": "楼下的家常菜",
+      "account": "微信支付",
+      "createdAt": "2026-12-03T15:30:00"
+    },
+    {
+      "id": "demo-7",
+      "date": "2026-12-03",
+      "type": "expense",
+      "category": "home",
+      "amount": 12860,
+      "note": "一周的水果和日用品",
+      "account": "支付宝",
+      "createdAt": "2026-12-03T16:30:00"
+    },
+    {
+      "id": "demo-8",
+      "date": "2026-12-03",
+      "type": "expense",
+      "category": "transport",
+      "amount": 1800,
+      "note": "下雨天打车回家",
+      "account": "微信支付",
+      "createdAt": "2026-12-03T17:30:00"
+    },
+    {
+      "id": "demo-9",
+      "date": "2026-12-04",
+      "type": "expense",
+      "category": "food",
+      "amount": 6800,
+      "note": "和朋友一起吃晚饭",
+      "account": "微信支付",
+      "createdAt": "2026-12-04T18:30:00"
+    },
+    {
+      "id": "demo-10",
+      "date": "2026-12-04",
+      "type": "expense",
+      "category": "learning",
+      "amount": 5900,
+      "note": "买一本想读的书",
+      "account": "支付宝",
+      "createdAt": "2026-12-04T09:30:00"
+    },
+    {
+      "id": "demo-11",
+      "date": "2026-12-04",
+      "type": "expense",
+      "category": "food",
+      "amount": 2200,
+      "note": "下午茶的小蛋糕",
+      "account": "微信支付",
+      "createdAt": "2026-12-04T10:30:00"
+    },
+    {
+      "id": "demo-12",
+      "date": "2026-12-05",
+      "type": "expense",
+      "category": "fun",
+      "amount": 8600,
+      "note": "周末看一场电影",
+      "account": "支付宝",
+      "createdAt": "2026-12-05T11:30:00"
+    },
+    {
+      "id": "demo-13",
+      "date": "2026-12-05",
+      "type": "expense",
+      "category": "food",
+      "amount": 12800,
+      "note": "周末慢慢吃早午餐",
+      "account": "微信支付",
+      "createdAt": "2026-12-05T12:30:00"
+    },
+    {
+      "id": "demo-14",
+      "date": "2026-12-05",
+      "type": "income",
+      "category": "returns",
+      "amount": 12680,
+      "note": "本月理财收益",
+      "account": "银行卡",
+      "createdAt": "2026-12-05T13:30:00"
+    },
+    {
+      "id": "demo-15",
+      "date": "2026-12-05",
+      "type": "expense",
+      "category": "shopping",
+      "amount": 15800,
+      "note": "一束花，和好心情",
+      "account": "微信支付",
+      "createdAt": "2026-12-05T14:30:00"
+    },
+    {
+      "id": "demo-16",
+      "date": "2026-12-06",
+      "type": "expense",
+      "category": "food",
+      "amount": 4500,
+      "note": "一顿简单的晚饭",
+      "account": "微信支付",
+      "createdAt": "2026-12-06T15:30:00"
+    },
+    {
+      "id": "demo-17",
+      "date": "2026-12-06",
+      "type": "expense",
+      "category": "transport",
+      "amount": 600,
+      "note": "地铁通勤",
+      "account": "支付宝",
+      "createdAt": "2026-12-06T16:30:00"
+    },
+    {
+      "id": "demo-18",
+      "date": "2026-12-06",
+      "type": "expense",
+      "category": "health",
+      "amount": 3800,
+      "note": "常备的维生素",
+      "account": "支付宝",
+      "createdAt": "2026-12-06T17:30:00"
+    },
+    {
+      "id": "demo-19",
+      "date": "2026-12-07",
+      "type": "expense",
+      "category": "food",
+      "amount": 2850,
+      "note": "午餐：照烧鸡肉饭",
+      "account": "微信支付",
+      "createdAt": "2026-12-07T18:30:00"
+    },
+    {
+      "id": "demo-20",
+      "date": "2026-12-07",
+      "type": "expense",
+      "category": "home",
+      "amount": 9900,
+      "note": "换一盏温暖的台灯",
+      "account": "支付宝",
+      "createdAt": "2026-12-07T09:30:00"
+    },
+    {
+      "id": "demo-21",
+      "date": "2026-12-07",
+      "type": "expense",
+      "category": "fun",
+      "amount": 2500,
+      "note": "喜欢的音乐，续费了",
+      "account": "支付宝",
+      "createdAt": "2026-12-07T10:30:00"
+    },
+    {
+      "id": "demo-22",
+      "date": "2026-12-08",
+      "type": "expense",
+      "category": "food",
+      "amount": 2200,
+      "note": "午后的一杯咖啡",
+      "account": "微信支付",
+      "createdAt": "2026-12-08T11:30:00"
+    },
+    {
+      "id": "demo-23",
+      "date": "2026-12-08",
+      "type": "expense",
+      "category": "food",
+      "amount": 3600,
+      "note": "认真吃一顿午饭",
+      "account": "微信支付",
+      "createdAt": "2026-12-08T12:30:00"
+    },
+    {
+      "id": "demo-24",
+      "date": "2026-12-08",
+      "type": "expense",
+      "category": "transport",
+      "amount": 600,
+      "note": "地铁通勤",
+      "account": "支付宝",
+      "createdAt": "2026-12-08T13:30:00"
+    },
+    {
+      "id": "demo-previous-1",
+      "date": "2026-11-01",
+      "type": "income",
+      "category": "salary",
+      "amount": 1850000,
+      "note": "上月工资",
+      "account": "银行卡",
+      "createdAt": "2026-11-01T10:00:00"
+    },
+    {
+      "id": "demo-previous-2",
+      "date": "2026-11-02",
+      "type": "expense",
+      "category": "home",
+      "amount": 280000,
+      "note": "上月房租",
+      "account": "银行卡",
+      "createdAt": "2026-11-02T10:00:00"
+    },
+    {
+      "id": "demo-previous-3",
+      "date": "2026-11-03",
+      "type": "expense",
+      "category": "food",
+      "amount": 138900,
+      "note": "上月餐饮汇总（示例）",
+      "account": "微信支付",
+      "createdAt": "2026-11-03T10:00:00"
+    },
+    {
+      "id": "demo-previous-4",
+      "date": "2026-11-05",
+      "type": "expense",
+      "category": "shopping",
+      "amount": 76500,
+      "note": "上月购物汇总（示例）",
+      "account": "支付宝",
+      "createdAt": "2026-11-05T10:00:00"
+    }
+  ],
+  "budgets": {
+    "2026-12": {
+      "total": 800000,
+      "categories": {
+        "food": 150000,
+        "home": 320000,
+        "shopping": 120000,
+        "transport": 50000,
+        "fun": 70000,
+        "learning": 40000,
+        "health": 30000,
+        "other": 20000,
+        "social-give": 0
+      }
+    }
+  },
+  "people": [
+    {
+      "id": "person-lin",
+      "name": "林晓",
+      "relationship": "朋友",
+      "note": "大学室友"
+    },
+    {
+      "id": "person-chen",
+      "name": "陈宇",
+      "relationship": "同学",
+      "note": ""
+    },
+    {
+      "id": "person-zhou",
+      "name": "周宁",
+      "relationship": "同事",
+      "note": ""
+    },
+    {
+      "id": "person-zhang",
+      "name": "张婷",
+      "relationship": "家人",
+      "note": "表姐"
+    }
+  ],
+  "favors": [
+    {
+      "id": "favor-1",
+      "personId": "person-lin",
+      "direction": "received",
+      "form": "cash",
+      "occasion": "生日",
+      "date": "2026-11-18",
+      "amount": 50000,
+      "description": "生日红包",
+      "note": "",
+      "ledgerEntryId": null,
+      "projectId": null
+    },
+    {
+      "id": "favor-2",
+      "personId": "person-lin",
+      "direction": "given",
+      "form": "gift",
+      "occasion": "乔迁",
+      "date": "2026-11-23",
+      "amount": 32000,
+      "description": "一套餐具",
+      "note": "礼物价值为估算",
+      "ledgerEntryId": null,
+      "projectId": null
+    },
+    {
+      "id": "favor-3",
+      "personId": "person-chen",
+      "direction": "given",
+      "form": "cash",
+      "occasion": "婚礼",
+      "date": "2026-12-01",
+      "amount": 100000,
+      "description": "结婚礼金",
+      "note": "",
+      "ledgerEntryId": null,
+      "projectId": null
+    },
+    {
+      "id": "favor-4",
+      "personId": "person-zhou",
+      "direction": "received",
+      "form": "gift",
+      "occasion": "生日",
+      "date": "2026-12-03",
+      "amount": null,
+      "description": "一本摄影集",
+      "note": "未估价",
+      "ledgerEntryId": null,
+      "projectId": null
+    },
+    {
+      "id": "favor-5",
+      "personId": "person-zhang",
+      "direction": "received",
+      "form": "cash",
+      "occasion": "节日",
+      "date": "2026-12-05",
+      "amount": 80000,
+      "description": "节日红包",
+      "note": "",
+      "ledgerEntryId": null,
+      "projectId": null
+    },
+    {
+      "id": "favor-6",
+      "personId": "person-zhou",
+      "direction": "given",
+      "form": "cash",
+      "occasion": "乔迁",
+      "date": "2026-12-07",
+      "amount": 60000,
+      "description": "乔迁红包",
+      "note": "",
+      "ledgerEntryId": null,
+      "projectId": null
+    }
+  ],
+  "favorProjects": [],
+  "reminders": [
+    {
+      "id": "reminder-lin",
+      "title": "林晓生日 · 准备礼物",
+      "personId": "person-lin",
+      "date": "2026-12-11",
+      "repeat": "yearly",
+      "kind": "生日",
+      "advanceDays": 7,
+      "budget": 30000,
+      "note": "先看看她收藏的咖啡杯。",
+      "completedDates": [],
+      "monthDay": "12-11",
+      "calendar": "solar",
+      "lunar": null
+    },
+    {
+      "id": "reminder-chen",
+      "title": "陈宇结婚周年 · 问候",
+      "personId": "person-chen",
+      "date": "2026-12-16",
+      "repeat": "yearly",
+      "kind": "纪念日",
+      "advanceDays": 3,
+      "budget": null,
+      "note": "发个消息。",
+      "completedDates": [],
+      "monthDay": "12-16",
+      "calendar": "solar",
+      "lunar": null
+    },
+    {
+      "id": "reminder-zhang",
+      "title": "张婷生日 · 选礼物",
+      "personId": "person-zhang",
+      "date": "2026-12-25",
+      "repeat": "yearly",
+      "kind": "生日",
+      "advanceDays": 7,
+      "budget": 50000,
+      "note": "",
+      "completedDates": [],
+      "monthDay": "12-25",
+      "calendar": "solar",
+      "lunar": null
+    }
+  ],
+  "demo": true
+}

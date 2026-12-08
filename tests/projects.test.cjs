@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const L=require('../core.js'),S=require('../social-core.js'),Lunar=require('../lunar.js');
-function sample(){const state=L.makeDemo('2026-12-08');state.favorProjects=[{id:'wedding',name:'我结婚',date:'2026-10-01',note:''},{id:'baby',name:'孩子满月',date:'2026-12-01',note:''}];state.favors[0].projectId='wedding';state.favors[1].projectId='baby';return state;}
+function sample(){const state=L.clone(require('./fixtures/legacy-demo.json'));state.favorProjects=[{id:'wedding',name:'我结婚',date:'2026-10-01',note:''},{id:'baby',name:'孩子满月',date:'2026-12-01',note:''}];state.favors[0].projectId='wedding';state.favors[1].projectId='baby';return state;}
 function ui(){const context={window:{Ledger:L,Social:S,Lunar},icon:()=>''};for(const file of ['render.js','social-render.js'])vm.runInNewContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),context);return context.window;}
 test('旧版私人账本正常迁移为空项目，原记录保留在未分项目中',()=>{
   const state=L.makeDemo('2026-12-08');state.version=2;delete state.favorProjects;state.favors.forEach(item=>delete item.projectId);state.demo=false;const result=L.validateState(state);assert.deepEqual(result.favorProjects,[]);assert.ok(result.favors.every(item=>item.projectId===null));assert.equal(result.favors.length,state.favors.length);assert.equal(result.version,L.VERSION);

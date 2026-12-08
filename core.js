@@ -74,40 +74,11 @@
     const month = today.slice(0, 7);
     const last = Number(today.slice(-2));
     const rows = [
-      [1, 'expense', 'home', 280000, '本月房租', '银行卡'],
-      [1, 'income', 'salary', 1850000, '认真工作的回报', '银行卡'],
-      [1, 'expense', 'food', 2650, '一碗热乎的牛肉面', '微信支付'],
-      [2, 'expense', 'food', 3850, '工作日的午饭', '微信支付'],
-      [2, 'expense', 'transport', 600, '地铁通勤', '支付宝'],
-      [2, 'expense', 'shopping', 28900, '给冬天添一件毛衣', '支付宝'],
-      [3, 'expense', 'food', 3200, '楼下的家常菜', '微信支付'],
-      [3, 'expense', 'home', 12860, '一周的水果和日用品', '支付宝'],
-      [3, 'expense', 'transport', 1800, '下雨天打车回家', '微信支付'],
-      [4, 'expense', 'food', 6800, '和朋友一起吃晚饭', '微信支付'],
-      [4, 'expense', 'learning', 5900, '买一本想读的书', '支付宝'],
-      [4, 'expense', 'food', 2200, '下午茶的小蛋糕', '微信支付'],
-      [5, 'expense', 'fun', 8600, '周末看一场电影', '支付宝'],
-      [5, 'expense', 'food', 12800, '周末慢慢吃早午餐', '微信支付'],
-      [5, 'income', 'returns', 12680, '本月理财收益', '银行卡'],
-      [5, 'expense', 'shopping', 15800, '一束花，和好心情', '微信支付'],
-      [6, 'expense', 'food', 4500, '一顿简单的晚饭', '微信支付'],
-      [6, 'expense', 'transport', 600, '地铁通勤', '支付宝'],
-      [6, 'expense', 'health', 3800, '常备的维生素', '支付宝'],
-      [7, 'expense', 'food', 2850, '午餐：照烧鸡肉饭', '微信支付'],
-      [7, 'expense', 'home', 9900, '换一盏温暖的台灯', '支付宝'],
-      [7, 'expense', 'fun', 2500, '喜欢的音乐，续费了', '支付宝'],
-      [8, 'expense', 'food', 2200, '午后的一杯咖啡', '微信支付'],
-      [8, 'expense', 'food', 3600, '认真吃一顿午饭', '微信支付'],
-      [8, 'expense', 'transport', 600, '地铁通勤', '支付宝']
+      [1, 'income', 'salary', 800000, '工资（示例）', '银行卡'],
+      [Math.min(last,2), 'expense', 'food', 2800, '午餐（示例）', '微信支付'],
+      [Math.min(last,3), 'expense', 'transport', 600, '地铁（示例）', '支付宝']
     ];
-    state.entries = rows.filter(row => row[0] <= last).map((row, index) => ({ id: `demo-${index}`, date: `${month}-${pad(row[0])}`, type: row[1], category: row[2], amount: row[3], note: row[4], account: row[5], createdAt: `${month}-${pad(row[0])}T${pad(9 + index % 10)}:30:00` }));
-    const previous = shiftMonth(month, -1);
-    state.entries.push(
-      { id: 'demo-previous-1', date: previous + '-01', type: 'income', category: 'salary', amount: 1850000, note: '上月工资', account: '银行卡', createdAt: previous + '-01T10:00:00' },
-      { id: 'demo-previous-2', date: previous + '-02', type: 'expense', category: 'home', amount: 280000, note: '上月房租', account: '银行卡', createdAt: previous + '-02T10:00:00' },
-      { id: 'demo-previous-3', date: previous + '-03', type: 'expense', category: 'food', amount: 138900, note: '上月餐饮汇总（示例）', account: '微信支付', createdAt: previous + '-03T10:00:00' },
-      { id: 'demo-previous-4', date: previous + '-05', type: 'expense', category: 'shopping', amount: 76500, note: '上月购物汇总（示例）', account: '支付宝', createdAt: previous + '-05T10:00:00' }
-    );
+    state.entries = rows.map((row, index) => ({ id: `demo-${index}`, date: `${month}-${pad(row[0])}`, type: row[1], category: row[2], amount: row[3], note: row[4], account: row[5], createdAt: `${month}-${pad(row[0])}T${pad(9 + index)}:30:00` }));
     state.budgets[month] = clone(DEFAULT_BUDGET);
     state.budgets[month].categories['social-give'] = 0;
     Object.assign(state,S.demo(today));

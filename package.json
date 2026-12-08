@@ -1,6 +1,6 @@
 {
   "name": "shiji-ledger",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "private": true,
   "description": "拾记：可以部署到 GitHub Pages 的清爽个人账本",
   "scripts": {

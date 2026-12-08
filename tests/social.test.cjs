@@ -1,7 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const L=require('../core.js'),S=require('../social-core.js');
-const sample=()=>L.makeDemo('2026-12-08');
+const sample=()=>L.clone(require('./fixtures/legacy-demo.json'));
 
 test('旧版私人账本升级时不注入联系人、示例人情或提醒',()=>{
   const old={version:1,bookName:'旧账本',theme:'sage',entries:sample().entries,budgets:{},demo:false};

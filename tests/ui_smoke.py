@@ -52,7 +52,13 @@ def main():
         page.goto(URL)
         expect(page.locator('.ledger-balance')).to_be_visible()
         expect(page.locator('.navigation a')).to_have_count(3)
-        assert len(read_state(page)['entries']) > 0
+        assert len(read_state(page)['entries']) == 0
+        assert not read_state(page)['demo']
+        go(page, 'settings')
+        page.locator('[data-action=reset-demo]').click()
+        page.locator('#confirm-button').click()
+        expect(page.locator('.ledger-balance')).to_be_visible()
+        assert len(read_state(page)['entries']) == 3
         page.screenshot(path=str(OUT / 'desktop.png'), full_page=True)
         baseline = read_state(page)
         baseline_count = len(baseline['entries'])
@@ -148,7 +154,7 @@ def main():
         event.value.save_as(str(backup_path))
         saved = json.loads(backup_path.read_text(encoding='utf-8'))
         assert len(saved['entries']) == baseline_count + 2
-        page.locator('[data-action=clear-data]').click()
+        page.locator('.settings-stack [data-action=clear-data]').click()
         page.locator('#confirm-button').click()
         page.reload()
         assert read_state(page)['entries'] == []

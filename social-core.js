@@ -123,25 +123,15 @@
     return {people:cleanPeople,favors:cleanFavors,favorProjects:cleanProjects,reminders:cleanReminders};
   }
   function demo(today=dateText(new Date())) {
-    const year=today.slice(0,4);
     const people=[
-      {id:'person-lin',name:'林晓',relationship:'朋友',note:'大学室友'},
-      {id:'person-chen',name:'陈宇',relationship:'同学',note:''},
-      {id:'person-zhou',name:'周宁',relationship:'同事',note:''},
-      {id:'person-zhang',name:'张婷',relationship:'家人',note:'表姐'}
+      {id:'person-lin',name:'林晓',relationship:'朋友',note:'示例联系人'}
     ];
     const favors=[
-      {id:'favor-1',personId:'person-lin',direction:'received',form:'cash',occasion:'生日',date:addDays(today,-20),amount:50000,description:'生日红包',note:'',ledgerEntryId:null},
-      {id:'favor-2',personId:'person-lin',direction:'given',form:'gift',occasion:'乔迁',date:addDays(today,-15),amount:32000,description:'一套餐具',note:'礼物价值为估算',ledgerEntryId:null},
-      {id:'favor-3',personId:'person-chen',direction:'given',form:'cash',occasion:'婚礼',date:addDays(today,-7),amount:100000,description:'结婚礼金',note:'',ledgerEntryId:null},
-      {id:'favor-4',personId:'person-zhou',direction:'received',form:'gift',occasion:'生日',date:addDays(today,-5),amount:null,description:'一本摄影集',note:'未估价',ledgerEntryId:null},
-      {id:'favor-5',personId:'person-zhang',direction:'received',form:'cash',occasion:'节日',date:addDays(today,-3),amount:80000,description:'节日红包',note:'',ledgerEntryId:null},
-      {id:'favor-6',personId:'person-zhou',direction:'given',form:'cash',occasion:'乔迁',date:addDays(today,-1),amount:60000,description:'乔迁红包',note:'',ledgerEntryId:null}
+      {id:'favor-1',personId:'person-lin',direction:'received',form:'cash',occasion:'生日',date:addDays(today,-2),amount:50000,description:'生日红包（示例）',note:'',ledgerEntryId:null},
+      {id:'favor-2',personId:'person-lin',direction:'given',form:'gift',occasion:'乔迁',date:addDays(today,-1),amount:15000,description:'咖啡杯（示例）',note:'礼物价值为估算',ledgerEntryId:null}
     ].map(favor=>({...favor,projectId:null}));
     const reminders=[
-      {id:'reminder-lin',title:'林晓生日 · 准备礼物',personId:'person-lin',date:addDays(today,3),repeat:'yearly',kind:'生日',advanceDays:7,budget:30000,note:'先看看她收藏的咖啡杯。',completedDates:[]},
-      {id:'reminder-chen',title:'陈宇结婚周年 · 问候',personId:'person-chen',date:addDays(today,8),repeat:'yearly',kind:'纪念日',advanceDays:3,budget:null,note:'发个消息。',completedDates:[]},
-      {id:'reminder-zhang',title:'张婷生日 · 选礼物',personId:'person-zhang',date:addDays(today,17),repeat:'yearly',kind:'生日',advanceDays:7,budget:50000,note:'',completedDates:[]}
+      {id:'reminder-lin',title:'林晓生日 · 准备礼物',personId:'person-lin',date:addDays(today,3),repeat:'yearly',kind:'生日',advanceDays:7,budget:30000,note:'生日提醒示例，可填写礼物备忘。',completedDates:[]}
     ].map(reminder=>({...reminder,monthDay:reminder.date.slice(5),calendar:'solar',lunar:null}));
     return {people,favors,favorProjects:[],reminders};
   }
