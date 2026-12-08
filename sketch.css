@@ -510,9 +510,6 @@ dialog { border-radius:9px; border-color:#dce2ce; box-shadow:0 20px 90px #303a22
   .comparison-track { height:6px; }
   .quick-chart-empty { min-height:138px; font-size:11px; }
   .chart-result-filter { padding:11px 16px; font-size:10px; }
-  body[data-view="overview"] .page-title-wrap { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-  body[data-view="overview"] .month-control { grid-column:1; grid-row:1; }
-  body[data-view="overview"] .page-header { gap:0; }
   body[data-view="overview"] .activity-heading { margin-bottom:16px; }
   body[data-view="overview"] .activity-section { margin-top:20px; }
 }
