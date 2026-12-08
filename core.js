@@ -4,7 +4,7 @@
   else root.Ledger = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = 2;
+  const VERSION = 3;
   const S = typeof module === 'object' && module.exports ? require('./social-core.js') : globalThis.Social;
   const MAX_CENTS = 9999999999;
   const CATEGORIES = [
@@ -51,6 +51,10 @@
     return localDate(date).slice(0, 7);
   }
   function monthEntries(entries, month) { return entries.filter(entry => entry.date.startsWith(month + '-')); }
+  function sortEntries(entries) {
+    const stamp=entry=>{const value=Date.parse(entry.createdAt);return Number.isFinite(value)?value:Date.parse(entry.date+'T12:00:00');};
+    return entries.map((entry,index)=>({entry,index,time:stamp(entry)})).sort((a,b)=>b.time-a.time||b.index-a.index).map(item=>item.entry);
+  }
   function totals(entries) {
     const result = { income: 0, expense: 0, count: entries.length, expenseCount: 0 };
     for (const entry of entries) { result[entry.type] += entry.amount; if (entry.type === 'expense') result.expenseCount++; }
@@ -63,7 +67,7 @@
     })).sort((a, b) => b.amount - a.amount);
   }
   function makeEmpty() {
-    return { version: VERSION, bookName: '我的账本', theme: 'sage', entries: [], budgets: {}, people: [], favors: [], reminders: [], demo: false };
+    return { version: VERSION, bookName: '我的账本', theme: 'sage', entries: [], budgets: {}, people: [], favors: [], favorProjects: [], reminders: [], demo: false };
   }
   function makeDemo(today = localDate()) {
     const state = makeEmpty();
@@ -111,7 +115,7 @@
     return state;
   }
   function validateState(input) {
-    if (!input || ![1,VERSION].includes(input.version) || !Array.isArray(input.entries) || input.entries.length > 50000) throw new Error('这不是受支持的拾记备份文件');
+    if (!input || ![1,2,VERSION].includes(input.version) || !Array.isArray(input.entries) || input.entries.length > 50000) throw new Error('这不是受支持的拾记备份文件');
     const result = makeEmpty();
     if (typeof input.bookName !== 'string' || !input.bookName.trim() || input.bookName.length > 20) throw new Error('账本名称无效');
     result.bookName = input.bookName.trim();
@@ -147,8 +151,8 @@
       if (/^[\s\u0000-\u001f]*[=+\-@]/.test(text)) text = "'" + text;
       return '"' + text.replaceAll('"', '""') + '"';
     };
-    const header = ['日期', '类型', '分类', '金额（元）', '账户', '备注'];
-    return '\uFEFF' + [header, ...entries.map(entry => [entry.date, entry.type === 'expense' ? '支出' : '收入', CATEGORIES.find(category => category.id === entry.category).name, (entry.amount / 100).toFixed(2), entry.account, entry.note])].map(row => row.map(cell).join(',')).join('\r\n');
+    const header = ['日期', '类型', '分类', '金额（元）', '备注'];
+    return '\uFEFF' + [header, ...entries.map(entry => [entry.date, entry.type === 'expense' ? '支出' : '收入', CATEGORIES.find(category => category.id === entry.category).name, (entry.amount / 100).toFixed(2), entry.note])].map(row => row.map(cell).join(',')).join('\r\n');
   }
-  return { VERSION, MAX_CENTS, CATEGORIES, ACCOUNTS, DEFAULT_BUDGET, clone, pad, localDate, validDate, validMonth, parseMoney, money, shiftMonth, monthEntries, totals, categoryTotals, makeEmpty, makeDemo, validateState, csv };
+  return { VERSION, MAX_CENTS, CATEGORIES, ACCOUNTS, DEFAULT_BUDGET, clone, pad, localDate, validDate, validMonth, parseMoney, money, shiftMonth, monthEntries, sortEntries, totals, categoryTotals, makeEmpty, makeDemo, validateState, csv };
 });

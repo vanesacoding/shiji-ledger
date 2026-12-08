@@ -8,7 +8,6 @@
   let editingId=null, entryType='expense', entryCategory='food';
   let pendingConfirm=null, toastTimer, searchTimer;
   document.querySelectorAll('[data-icon]').forEach(node=>node.innerHTML=icon(node.dataset.icon));
-  $('#entry-account').innerHTML=L.ACCOUNTS.map(account=>`<option>${account}</option>`).join('');
   try {
     lastRaw=localStorage.getItem(KEY);
     if (lastRaw===null) {
@@ -92,7 +91,7 @@
       link.classList.toggle('active',active);
       if (active) link.setAttribute('aria-current','page'); else link.removeAttribute('aria-current');
     });
-    if (view==='transactions') page=Math.min(page,Math.max(1,Math.ceil(U.filteredEntries(state,month,filters).length/10)));
+    if (view==='transactions') page=Math.min(page,Math.max(1,Math.ceil(U.filteredEntries(state,month,filters).length/(U.pageSize?.()||10))));
     $('#view-content').innerHTML=U[view](state,month,filters,page);
     $('#storage-status').innerHTML=`<i></i>${corruptRaw!==null?'数据待恢复':temporary?'临时模式 · 请导出备份':'已存于此浏览器'}`;
     $('#recovery-banner').hidden=corruptRaw===null;
@@ -108,7 +107,6 @@
       button.classList.toggle('active',button.dataset.entryType===entryType);
       button.setAttribute('aria-pressed',String(button.dataset.entryType===entryType));
     });
-    $('#entry-account').closest('label').firstChild.textContent=entryType==='income'?'收款账户':'付款账户';
   }
   function openEntry(id) {
     if (corruptRaw!==null) { toast('请先恢复数据，或重建空白账本'); return; }
@@ -124,7 +122,6 @@
     const day=Math.min(Number(L.localDate().slice(-2)),new Date(Number(month.slice(0,4)),Number(month.slice(5)),0).getDate());
     $('#entry-date').value=entry?.date||`${month}-${L.pad(day)}`;
     $('#entry-note').value=entry?.note||'';
-    $('#entry-account').value=entry?.account||L.ACCOUNTS[0];
     $('#entry-error').textContent='';
     $('#entry-extra-fields').open=!!entry;
     $('#delete-entry').hidden=!entry;
@@ -135,7 +132,7 @@
   function saveEntry(another=false) {
     try {
       const amount=L.parseMoney($('#entry-amount').value);
-      const date=$('#entry-date').value, account=$('#entry-account').value, note=$('#entry-note').value.trim();
+      const date=$('#entry-date').value, account=(editingId?state.entries.find(item=>item.id===editingId)?.account:null)||L.ACCOUNTS[0], note=$('#entry-note').value.trim();
       if (!L.validDate(date)) throw new Error('请选择有效的日期');
       if (!L.ACCOUNTS.includes(account)) throw new Error('请选择一个账户');
       const original=editingId?state.entries.find(item=>item.id===editingId):null;
@@ -302,7 +299,6 @@
   document.addEventListener('change',event=>{
     if (event.target.id==='month-picker') changeMonth(event.target.value);
     else if (event.target.id==='category-filter') { filters.category=event.target.value; page=1; render(); }
-    else if (event.target.id==='account-filter') { filters.account=event.target.value; page=1; render(); }
   });
   $('#import-file').addEventListener('change',async event=>{
     const file=event.target.files[0]; event.target.value='';

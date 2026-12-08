@@ -66,7 +66,6 @@ def main():
         page.locator('#entry-amount').fill('12.34')
         open_entry_details(page)
         page.locator('#entry-note').fill('浏览器验证：咖啡')
-        page.locator('#entry-account').select_option('支付宝')
         page.locator('#entry-form button[type=submit]').click()
         expect(page.locator('#entry-dialog')).not_to_be_visible()
         assert len(read_state(page)['entries']) == baseline_count + 1

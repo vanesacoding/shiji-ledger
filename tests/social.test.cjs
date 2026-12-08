@@ -6,7 +6,7 @@ const sample=()=>L.makeDemo('2026-12-08');
 test('旧版私人账本升级时不注入联系人、示例人情或提醒',()=>{
   const old={version:1,bookName:'旧账本',theme:'sage',entries:sample().entries,budgets:{},demo:false};
   const upgraded=L.validateState(old);
-  assert.equal(upgraded.version,2);assert.equal(upgraded.entries.length,old.entries.length);
+  assert.equal(upgraded.version,L.VERSION);assert.equal(upgraded.entries.length,old.entries.length);
   assert.deepEqual(upgraded.people,[]);assert.deepEqual(upgraded.reminders,[]);assert.deepEqual(upgraded.favors,[]);
 });
 test('旧版演示账本升级带有明确演示身份的新模块',()=>{

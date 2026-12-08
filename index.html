@@ -14,6 +14,8 @@
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./sketch.css">
   <link rel="stylesheet" href="./heytea.css">
+  <script src="./lunar-data.js" defer></script>
+  <script src="./lunar.js" defer></script>
   <script src="./social-core.js" defer></script>
   <script src="./core.js" defer></script>
   <script src="./icons.js" defer></script>
@@ -22,6 +24,8 @@
   <script src="./paper.js" defer></script>
   <script src="./app.js" defer></script>
   <script src="./social.js" defer></script>
+  <script src="./calendar-tools.js" defer></script>
+  <script src="./calendar-ui.js" defer></script>
   <script src="./install-core.js" defer></script>
   <script src="./pwa.js" defer></script>
 </head>
@@ -40,7 +44,7 @@
   </aside>
   <main id="main" class="main" tabindex="-1">
     <div id="recovery-banner" class="recovery-banner" hidden></div>
-    <header class="page-header"><div class="page-title-wrap"><a href="#overview" class="icon-button" id="back-to-ledger" aria-label="返回记账" hidden><span data-icon="left"></span></a><h1 id="page-title">记账</h1></div><div class="header-actions"><div class="month-control"><button class="icon-button" data-action="previous-month" aria-label="上个月" title="上个月"><span data-icon="left"></span></button><label class="month-label"><span id="month-text">2026 年 12 月</span><span data-icon="down"></span><input id="month-picker" type="month" min="1900-01" max="9999-12" aria-label="选择月份"></label><button class="icon-button" data-action="next-month" aria-label="下个月" title="下个月"><span data-icon="right"></span></button></div><button class="button primary" id="main-action-button" data-action="new-entry"><span data-icon="plus"></span>记一笔</button></div></header>
+    <header class="page-header"><div class="page-title-wrap"><a href="#overview" class="ledger-back" id="back-to-ledger" aria-label="返回记账" hidden><span data-icon="left"></span><span>返回记账</span></a><h1 id="page-title">记账</h1></div><div class="header-actions"><div class="month-control"><button class="icon-button" data-action="previous-month" aria-label="上个月" title="上个月"><span data-icon="left"></span></button><label class="month-label"><span id="month-text">2026 年 12 月</span><span data-icon="down"></span><input id="month-picker" type="month" min="1900-01" max="9999-12" aria-label="选择月份"></label><button class="icon-button" data-action="next-month" aria-label="下个月" title="下个月"><span data-icon="right"></span></button></div><button class="button primary" id="main-action-button" data-action="new-entry"><span data-icon="plus"></span>记一笔</button></div></header>
     <div id="view-content"></div>
     <footer class="footer"><span class="storage-status" id="storage-status"><i></i>已保存在本地</span><button class="text-button" data-action="export-json">备份账本<span data-icon="arrow"></span></button></footer>
   </main>
@@ -50,7 +54,7 @@
       <div class="type-switch" role="group" aria-label="收支类型"><button type="button" data-entry-type="expense" class="active" aria-pressed="true">支出</button><button type="button" data-entry-type="income" aria-pressed="false">收入</button></div>
       <label class="amount-label" for="entry-amount">金额</label><div class="amount-field"><span>¥</span><input id="entry-amount" name="amount" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" maxlength="11" required aria-describedby="entry-error"></div>
       <label class="field-label" id="category-label">选择分类</label><div class="category-picker" id="category-picker" role="group" aria-labelledby="category-label"></div>
-      <details id="entry-extra-fields" class="extra-fields"><summary>日期、账户与备注<span data-icon="down"></span></summary><div class="form-columns"><label class="field-label">日期<input id="entry-date" name="date" type="date" min="1900-01-01" max="9999-12-31" required></label><label class="field-label">付款账户<select id="entry-account" name="account"></select></label></div>
+      <details id="entry-extra-fields" class="extra-fields"><summary>日期与备注<span data-icon="down"></span></summary><label class="field-label" style="margin-top:16px">日期<input id="entry-date" name="date" type="date" min="1900-01-01" max="9999-12-31" required></label>
       <label class="field-label" for="entry-note">备注 <span class="muted">（选填）</span></label><input id="entry-note" name="note" type="text" maxlength="100" placeholder="例如：午餐、咖啡、交通费" autocomplete="off"></details>
       <p id="entry-error" class="form-error" role="alert"></p>
       <div class="dialog-footer"><button class="text-button danger" id="delete-entry" data-action="delete-entry" type="button"><span data-icon="trash"></span>删除这笔</button><div><button class="button secondary" type="button" data-action="save-another">保存，再记一笔</button><button class="button primary" type="submit">保存账单</button></div></div>

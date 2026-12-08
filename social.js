@@ -2,9 +2,11 @@
   'use strict';
   const B=window.BookApp,L=window.Ledger,S=window.Social,U=window.UI,V=window.SocialView,e=U.esc;
   const $=selector=>document.querySelector(selector);
-  let editingFavor=null,editingPerson=null,editingReminder=null,originReminder=null,originOccurrence=null,searchTimer;
+  let editingFavor=null,editingPerson=null,editingReminder=null,editingProject=null,originReminder=null,originOccurrence=null,searchTimer;
   const uid=prefix=>prefix+'-'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2));
   const options=(values,selected)=>values.map(value=>`<option ${value===selected?'selected':''}>${e(value)}</option>`).join('');
+  const nextProjectName=(state,id)=>state.favorProjects.find(item=>item.id===id)?.name||'未分项目';
+  const projectOptions=(state,selected)=>`<option value="">未分项目</option>${state.favorProjects.map(item=>`<option value="${e(item.id)}" ${selected===item.id?'selected':''}>${e(item.name)}</option>`).join('')}<option value="__new">＋ 新建项目</option>`;
   const closeButton=id=>`<button class="icon-button" type="button" data-social-close="${id}" aria-label="关闭窗口">${icon('close')}</button>`;
   const personOptions=(state,selected,allowNew=false)=>`<option value="">${allowNew?'选择联系人':'不关联联系人'}</option>${state.people.map(person=>`<option value="${e(person.id)}" ${selected===person.id?'selected':''}>${e(person.name)}${person.relationship?` · ${e(person.relationship)}`:''}</option>`).join('')}${allowNew?'<option value="__new">＋ 新建联系人</option>':''}`;
   document.body.insertAdjacentHTML('beforeend',`
@@ -12,21 +14,22 @@
       <div class="dialog-header"><div><h2 id="favor-title">记人情</h2></div>${closeButton('favor-dialog')}</div>
       <p id="favor-reminder-context" class="social-form-hint" hidden></p><div class="type-switch" role="group" aria-label="人情收送"><button type="button" data-favor-type="given" aria-pressed="true" class="active">我送出的</button><button type="button" data-favor-type="received" aria-pressed="false">我收到的</button></div>
       <div class="form-columns"><label class="field-label">联系人<select id="favor-person" required></select></label><label class="field-label">事项<select id="favor-occasion">${options(S.OCCASIONS,'生日')}</select></label></div>
-      <div id="favor-new-person" class="new-person-fields" hidden><label class="field-label">姓名<input id="favor-person-name" maxlength="30" placeholder="联系人姓名"></label><label class="field-label">关系<select id="favor-person-relation">${options(S.RELATIONS,'朋友')}</select></label></div>
+      <label class="field-label project-field">所属项目（选填）<select id="favor-project"></select></label><div id="favor-new-project" class="new-person-fields" hidden><label class="field-label">新项目名称<input id="favor-project-name" maxlength="40" placeholder="例如：我结婚、孩子满月"></label></div><div id="favor-new-person" class="new-person-fields" hidden><label class="field-label">姓名<input id="favor-person-name" maxlength="30" placeholder="联系人姓名"></label><label class="field-label">关系<select id="favor-person-relation">${options(S.RELATIONS,'朋友')}</select></label></div>
       <div class="form-columns"><label class="field-label">类型<select id="favor-kind"><option value="cash">礼金 / 红包</option><option value="gift">实物礼物</option></select></label><label class="field-label">日期<input id="favor-date" type="date" min="1900-01-01" max="9999-12-31" required></label></div>
       <label class="field-label" id="favor-amount-label" for="favor-amount">金额（元）</label><input id="favor-amount" type="text" inputmode="decimal" maxlength="11" placeholder="0.00" style="width:100%">
       <p id="favor-value-hint" class="social-form-hint">只记录人情往来；可选择同时计入收支。</p>
       <label class="field-label" for="favor-description" id="favor-description-label">事项说明（选填）</label><input id="favor-description" type="text" maxlength="100" placeholder="例如：生日红包" style="width:100%">
       <details id="favor-extra-fields" class="extra-fields"><summary>备注与记账选项${icon('down')}</summary><label class="field-label" for="favor-note" style="margin-top:16px">备注（选填）</label><input id="favor-note" type="text" maxlength="200" placeholder="补充信息" style="width:100%">
-      <div id="favor-sync-row"><label class="check-label"><input id="favor-sync" type="checkbox">同时计入日常账本</label><p class="social-form-hint">关联后同步编辑、删除，避免重复录入。</p><label class="field-label" id="favor-account-field" hidden>账户<select id="favor-account">${options(L.ACCOUNTS,L.ACCOUNTS[0])}</select></label></div></details>
+      <div id="favor-sync-row"><label class="check-label"><input id="favor-sync" type="checkbox">同时计入日常账本</label><p class="social-form-hint">关联后同步编辑、删除，避免重复录入。</p></div></details>
       <p id="favor-error" class="form-error" role="alert"></p><div class="dialog-footer"><button class="text-button danger" id="favor-delete" type="button" data-action="delete-favor">${icon('trash')}删除记录</button><button class="button primary" type="submit" id="favor-save">保存人情</button></div>
     </form></dialog>
     <dialog id="person-dialog" class="person-dialog"><form id="person-form" novalidate><div class="dialog-header"><div><h2 id="person-title">添加联系人</h2></div>${closeButton('person-dialog')}</div><label class="field-label">姓名<input id="person-name" maxlength="30" required placeholder="联系人姓名"></label><label class="field-label" style="margin-top:16px">关系<select id="person-relation">${options(S.RELATIONS,'朋友')}</select></label><label class="field-label" style="margin-top:16px">备注（选填）<input id="person-note" maxlength="200" placeholder="例如：大学室友；同名时便于区分"></label><p class="social-form-hint">有往来或提醒的联系人需先解除关联，才能删除。</p><p id="person-error" class="form-error" role="alert"></p><div class="dialog-footer"><button class="text-button danger" type="button" id="person-delete" data-action="delete-person">${icon('trash')}删除联系人</button><button class="button primary" type="submit">保存联系人</button></div></form></dialog>
-    <dialog id="reminder-dialog" class="reminder-dialog"><form id="reminder-form" novalidate><div class="dialog-header"><div><h2 id="reminder-title">新建提醒</h2></div>${closeButton('reminder-dialog')}</div><div class="occasion-presets" aria-label="快捷填写"><button type="button" data-date-preset="朋友生日">朋友生日</button><button type="button" data-date-preset="结婚纪念日">结婚纪念日</button><button type="button" data-date-preset="孩子生日">孩子生日</button></div><label class="field-label">名称<input id="reminder-name" maxlength="80" required placeholder="例如：妈妈爸爸的结婚纪念日"></label><div class="form-columns" style="margin-top:16px"><label class="field-label">关联联系人<select id="reminder-person"></select></label><label class="field-label">事项类型<select id="reminder-kind">${options(S.REMINDER_KINDS,'生日')}</select></label></div><div id="reminder-new-person" class="new-person-fields" hidden><label class="field-label">姓名<input id="reminder-person-name" maxlength="30" placeholder="例如：妈妈、朵朵"></label><label class="field-label">关系<select id="reminder-person-relation">${options(S.RELATIONS,'家人')}</select></label></div><div class="form-columns"><label class="field-label">下一次日期<input id="reminder-date" type="date" min="1900-01-01" max="9998-12-31" required></label><label class="field-label">重复<select id="reminder-repeat"><option value="none">不重复</option><option value="yearly">每年重复</option></select></label></div><div class="form-columns"><label class="field-label">提前提醒<select id="reminder-advance">${S.ADVANCES.map(days=>`<option value="${days}">${days?`提前 ${days} 天`:'当天'}</option>`).join('')}</select></label><label class="field-label">礼物预算（元，选填）<input id="reminder-budget" inputmode="decimal" maxlength="11" placeholder="例如：300"></label></div><label class="field-label">备忘（选填）<input id="reminder-note" maxlength="200" placeholder="例如：准备咖啡杯，提前寄出"></label><p class="social-form-hint">按阳历记录；生日和纪念日在日历圈出。记录送礼后，年度提醒自动顺延。</p><p id="reminder-error" class="form-error" role="alert"></p><div class="dialog-footer"><button class="text-button danger" id="reminder-delete" type="button" data-action="delete-reminder">${icon('trash')}删除提醒</button><button class="button primary" type="submit">保存提醒</button></div></form></dialog>
+    <dialog id="reminder-dialog" class="reminder-dialog"><form id="reminder-form" novalidate><div class="dialog-header"><div><h2 id="reminder-title">新建提醒</h2></div>${closeButton('reminder-dialog')}</div><div class="occasion-presets" aria-label="快捷填写"><button type="button" data-date-preset="朋友生日">朋友生日</button><button type="button" data-date-preset="结婚纪念日">结婚纪念日</button><button type="button" data-date-preset="孩子生日">孩子生日</button></div><label class="field-label">名称<input id="reminder-name" maxlength="80" required placeholder="例如：妈妈爸爸的结婚纪念日"></label><div class="form-columns" style="margin-top:16px"><label class="field-label">关联联系人<select id="reminder-person"></select></label><label class="field-label">事项类型<select id="reminder-kind">${options(S.REMINDER_KINDS,'生日')}</select></label></div><div id="reminder-new-person" class="new-person-fields" hidden><label class="field-label">姓名<input id="reminder-person-name" maxlength="30" placeholder="例如：妈妈、朵朵"></label><label class="field-label">关系<select id="reminder-person-relation">${options(S.RELATIONS,'家人')}</select></label></div><div class="form-columns"><label class="field-label">历法<select id="reminder-calendar"><option value="solar">阳历</option><option value="lunar">农历</option></select></label><label class="field-label">重复<select id="reminder-repeat"><option value="none">不重复</option><option value="yearly">每年重复</option></select></label></div><div id="solar-date-fields"><label class="field-label">下一次日期<input id="reminder-date" type="date" min="1900-01-01" max="9998-12-31" required></label><p class="social-form-hint" id="solar-lunar-preview"></p></div><div id="lunar-date-fields" hidden><div class="lunar-date-columns"><label class="field-label">农历年份<input id="reminder-lunar-year" type="number" min="1900" max="2100"></label><label class="field-label">月份<select id="reminder-lunar-month">${window.Lunar.MONTHS.map((name,index)=>`<option value="${index+1}">${name}</option>`).join('')}</select></label><label class="field-label">日<select id="reminder-lunar-day">${window.Lunar.DAYS.map((name,index)=>`<option value="${index+1}">${name}</option>`).join('')}</select></label></div><label class="check-label"><input id="reminder-lunar-leap" type="checkbox">按闰月过生日</label><p class="social-form-hint" id="lunar-solar-preview"></p><p class="social-form-hint">无对应闰月时取同名月；三十遇小月取廿九。支持 1900—2100 农历年。</p></div><div class="form-columns"><label class="field-label">提前提醒<select id="reminder-advance">${S.ADVANCES.map(days=>`<option value="${days}">${days?`提前 ${days} 天`:'当天'}</option>`).join('')}</select></label><label class="field-label">礼物预算（元，选填）<input id="reminder-budget" inputmode="decimal" maxlength="11" placeholder="例如：300"></label></div><label class="field-label">备忘（选填）<input id="reminder-note" maxlength="200" placeholder="例如：准备咖啡杯，提前寄出"></label><p class="social-form-hint">生日和纪念日在日历圈出；年度提醒按所选历法顺延。</p><p id="reminder-error" class="form-error" role="alert"></p><div class="dialog-footer"><button class="text-button danger" id="reminder-delete" type="button" data-action="delete-reminder">${icon('trash')}删除提醒</button><button class="button primary" type="submit">保存提醒</button></div></form></dialog>
+    <dialog id="project-dialog" class="project-dialog" aria-labelledby="project-title"><form id="project-form" novalidate><div class="dialog-header"><h2 id="project-title">新建项目账本</h2>${closeButton('project-dialog')}</div><label class="field-label">项目名称<input id="project-name" maxlength="40" required placeholder="例如：我结婚、孩子满月"></label><label class="field-label" style="margin-top:16px">日期（选填）<input id="project-date" type="date" min="1900-01-01" max="9999-12-31"></label><label class="field-label" style="margin-top:16px">备注（选填）<input id="project-note" maxlength="200"></label><p id="project-error" class="form-error" role="alert"></p><div class="dialog-footer"><button class="text-button danger" id="project-delete" type="button" data-action="delete-project">删除项目</button><button class="button primary" type="submit">保存项目</button></div><p id="project-delete-note" class="social-form-hint"></p></form></dialog>
     <dialog id="person-detail-dialog" class="person-detail-dialog"></dialog>
     <dialog id="day-detail-dialog" class="day-detail-dialog" aria-labelledby="day-detail-title"></dialog>
   `);
-  const dialogIds=['favor-dialog','person-dialog','reminder-dialog','person-detail-dialog','day-detail-dialog'];
+  const dialogIds=['favor-dialog','person-dialog','reminder-dialog','person-detail-dialog','day-detail-dialog','project-dialog'];
   function closeSocial() { dialogIds.forEach(id=>{if($('#'+id).open) $('#'+id).close();}); }
   const mobileDates=()=>window.matchMedia('(max-width: 700px)').matches&&B.getView()==='reminders'&&V.reminderTab==='dates';
   function openDayDetails() {
@@ -37,6 +40,31 @@
     if(B.getView()==='reminders'&&V.reminderDay&&!document.querySelector('dialog[open]'))$(`[data-calendar-day="${V.reminderDay}"]`)?.focus({preventScroll:true});
   });
   function canEdit() { if(!B.isWritable()) { B.toast('请先恢复数据或重建账本'); return false; } return true; }
+  function lunarSpec(){return {month:Number($('#reminder-lunar-month').value),day:Number($('#reminder-lunar-day').value),leap:$('#reminder-lunar-leap').checked};}
+  function updateLunarFields(){
+    const lunar=$('#reminder-calendar').value==='lunar';$('#solar-date-fields').hidden=lunar;$('#lunar-date-fields').hidden=!lunar;
+    if(lunar){
+      try{const date=window.Lunar.toSolar(lunarSpec(),Number($('#reminder-lunar-year').value));$('#reminder-date').value=date;$('#lunar-solar-preview').textContent='对应阳历 '+date+' · 农历 '+window.Lunar.describe(lunarSpec());}
+      catch(error){$('#reminder-date').value='';$('#lunar-solar-preview').textContent=error.message;}
+    }else $('#solar-lunar-preview').textContent=window.Lunar.fromSolar($('#reminder-date').value)?'农历 '+window.Lunar.fromSolar($('#reminder-date').value).text:'';
+  }
+  function openProject(id=null){
+    if(!canEdit())return;const project=id?B.getState().favorProjects.find(item=>item.id===id):null;if(id&&!project)return;
+    closeSocial();editingProject=id;$('#project-form').reset();$('#project-title').textContent=id?'编辑项目账本':'新建项目账本';
+    $('#project-name').value=project?.name||'';$('#project-date').value=project?.date||'';$('#project-note').value=project?.note||'';$('#project-error').textContent='';
+    const hasRecords=!!id&&B.getState().favors.some(item=>item.projectId===id);$('#project-delete').hidden=!id;$('#project-delete').disabled=hasRecords;$('#project-delete-note').textContent=hasRecords?'项目已有记录。如需删除，请先将记录移出此项目。':'';
+    $('#project-dialog').showModal();$('#project-name').focus();
+  }
+  function saveProject(){
+    try{
+      const next=L.clone(B.getState()),name=$('#project-name').value.trim(),date=$('#project-date').value;
+      if(!name)throw new Error('请输入项目名称');if(date&&!L.validDate(date))throw new Error('请选择有效日期');
+      if(next.favorProjects.some(item=>item.id!==editingProject&&item.name===name))throw new Error('已有同名项目，请换个名称');
+      const project={id:editingProject||uid('project'),name,date,note:$('#project-note').value.trim()};
+      if(editingProject){const index=next.favorProjects.findIndex(item=>item.id===editingProject);if(index<0)throw new Error('项目已不存在');next.favorProjects[index]=project;}else next.favorProjects.push(project);
+      B.persist(next);$('#project-dialog').close();Object.assign(V,{project:project.id,tab:'records',person:'',direction:'',period:'all',search:'',page:1});B.render();B.toast('项目账本已保存，记人情时会默认归入此项目');
+    }catch(error){$('#project-error').textContent=error.message;}
+  }
   function favorFields() {
     const gift=$('#favor-kind').value==='gift';
     $('#favor-new-person').hidden=$('#favor-person').value!=='__new';
@@ -46,7 +74,7 @@
     $('#favor-value-hint').textContent=gift?'不填估值也可以记录，未估价礼物按件展示。':'礼金可选关联日常账本，避免重复录入。';
     $('#favor-sync-row').hidden=gift;
     $('#favor-value-hint').hidden=!gift;
-    $('#favor-account-field').hidden=!$('#favor-sync').checked;
+    $('#favor-new-project').hidden=$('#favor-project').value!=='__new';
   }
   function openFavor(id=null,preset={}) {
     if(!canEdit()) return;
@@ -62,6 +90,7 @@
     $('#favor-form').dataset.direction=favor?.direction||preset.direction||'given';
     $('#favor-person').innerHTML=personOptions(state,favor?.personId||preset.personId,true);
     if(!state.people.length) $('#favor-person').value='__new';
+    $('#favor-project').innerHTML=projectOptions(state,favor?favor.projectId:(B.getView()==='favors'&&V.tab==='records'&&V.project!=='__none'?V.project:null));
     $('#favor-kind').value=favor?.form||preset.form||'cash';
     $('#favor-occasion').value=favor?.occasion||preset.occasion||'生日';
     $('#favor-date').value=favor?.date||L.localDate();
@@ -71,7 +100,6 @@
     $('#favor-error').textContent=''; $('#favor-delete').hidden=!favor;
     $('#favor-sync').checked=!!favor?.ledgerEntryId;
     $('#favor-extra-fields').open=!!(favor?.note||favor?.ledgerEntryId);
-    $('#favor-account').value=state.entries.find(item=>item.id===favor?.ledgerEntryId)?.account||L.ACCOUNTS[0];
     $('#favor-save').textContent=originReminder?'保存并完成提醒':'保存人情';
     document.querySelectorAll('[data-favor-type]').forEach(button=>{
       const active=button.dataset.favorType===$('#favor-form').dataset.direction;
@@ -97,11 +125,14 @@
       const text=$('#favor-amount').value.trim(),value=form==='gift'&&!text?null:L.parseMoney(text);
       const description=$('#favor-description').value.trim();
       if(form==='gift'&&!description) throw new Error('请输入礼物名称');
-      const favor={id:editingFavor||uid('favor'),personId,direction:$('#favor-form').dataset.direction,form,occasion:$('#favor-occasion').value,date,amount:value,description,note:$('#favor-note').value.trim(),ledgerEntryId:null};
+      let projectId=$('#favor-project').value||null;
+      if(projectId==='__new'){const name=$('#favor-project-name').value.trim();if(!name)throw new Error('请输入项目名称');projectId=next.favorProjects.find(item=>item.name===name)?.id||uid('project');if(!next.favorProjects.some(item=>item.id===projectId))next.favorProjects.push({id:projectId,name,date:'',note:''});}
+      const linkedEntry=next.entries.find(item=>item.id===original?.ledgerEntryId);
+      const favor={id:editingFavor||uid('favor'),personId,projectId,direction:$('#favor-form').dataset.direction,form,occasion:$('#favor-occasion').value,date,amount:value,description,note:$('#favor-note').value.trim(),ledgerEntryId:null};
       if(original?.ledgerEntryId) next.entries=next.entries.filter(item=>item.id!==original.ledgerEntryId);
       if(form==='cash'&&$('#favor-sync').checked) {
         favor.ledgerEntryId=original?.ledgerEntryId||'ledger-'+favor.id;
-        next.entries.push({id:favor.ledgerEntryId,type:favor.direction==='received'?'income':'expense',category:favor.direction==='received'?'social-receive':'social-give',amount:value,date,account:$('#favor-account').value,note:`${person.name} · ${favor.occasion} · ${description||'人情礼金'}`.slice(0,100),createdAt:new Date().toISOString()});
+        next.entries.push({id:favor.ledgerEntryId,type:favor.direction==='received'?'income':'expense',category:favor.direction==='received'?'social-receive':'social-give',amount:value,date,account:linkedEntry?.account||L.ACCOUNTS[0],note:`${person.name} · ${favor.occasion} · ${description||'人情礼金'}`.slice(0,100),createdAt:linkedEntry?.createdAt||new Date().toISOString()});
       }
       if(editingFavor) next.favors[next.favors.findIndex(item=>item.id===editingFavor)]=favor; else next.favors.push(favor);
       if(originReminder) {
@@ -110,7 +141,7 @@
         if(!next.reminders[index].personId) next.reminders[index].personId=personId;
         next.reminders[index]=S.completeReminder(next.reminders[index],L.localDate(),originOccurrence);
       }
-      B.persist(next); $('#favor-dialog').close(); B.render(); if(originReminder)openDayDetails(); B.toast(originReminder?'人情已保存，提醒已完成':'人情记录已保存');
+      B.persist(next); if($('#favor-project').value==='__new'&&B.getView()==='favors'){V.project=projectId;V.tab='records';V.page=1;} $('#favor-dialog').close(); B.render(); if(originReminder)openDayDetails(); B.toast(originReminder?'人情已保存，提醒已完成':'人情记录已保存');
     } catch(error) { $('#favor-error').textContent=error.message; }
   }
   function openPerson(id=null) {
@@ -151,6 +182,9 @@
     $('#reminder-kind').value=reminder?.kind||'生日'; $('#reminder-new-person').hidden=true;
     $('#reminder-date').value=reminder?.date||preset.date||S.addDays(L.localDate(),3);
     $('#reminder-repeat').value=reminder?.repeat||'yearly';
+    $('#reminder-calendar').value=reminder?.calendar||'solar';
+    const lunar=window.Lunar.fromSolar($('#reminder-date').value),spec=reminder?.lunar||lunar;
+    $('#reminder-lunar-year').value=lunar?.year||new Date().getFullYear();$('#reminder-lunar-month').value=spec?.month||1;$('#reminder-lunar-day').value=spec?.day||1;$('#reminder-lunar-leap').checked=spec?.leap||false;updateLunarFields();
     $('#reminder-advance').value=reminder?.advanceDays??7;
     $('#reminder-budget').value=reminder?.budget!=null?(reminder.budget/100).toFixed(2):'';
     $('#reminder-note').value=reminder?.note||''; $('#reminder-error').textContent=''; $('#reminder-delete').hidden=!id;
@@ -159,11 +193,12 @@
   function saveReminder() {
     try {
       const title=$('#reminder-name').value.trim(); if(!title) throw new Error('请输入提醒内容');
-      const date=$('#reminder-date').value,repeat=$('#reminder-repeat').value;
+      updateLunarFields();
+      const date=$('#reminder-date').value,repeat=$('#reminder-repeat').value,calendar=$('#reminder-calendar').value,lunar=calendar==='lunar'?lunarSpec():null;
       if(!L.validDate(date)||date>'9998-12-31') throw new Error('请选择有效的日期');
       const next=L.clone(B.getState()),original=editingReminder?next.reminders.find(item=>item.id===editingReminder):null;
       if(editingReminder&&!original) throw new Error('提醒已不存在');
-      const changed=original&&(date!==original.date||repeat!==original.repeat);
+      const changed=original&&(date!==original.date||repeat!==original.repeat||calendar!==(original.calendar||'solar')||JSON.stringify(lunar)!==JSON.stringify(original.lunar||null));
       let personId=$('#reminder-person').value||null;
       if(personId==='__new') {
         const name=$('#reminder-person-name').value.trim(),relationship=$('#reminder-person-relation').value;
@@ -172,7 +207,7 @@
         personId=existing?.id||uid('person'); if(!existing)next.people.push({id:personId,name,relationship,note:''});
       }
       const budgetText=$('#reminder-budget').value.trim();
-      const reminder={id:editingReminder||uid('reminder'),title,personId,date,monthDay:original&&!changed?original.monthDay:date.slice(5),repeat,kind:$('#reminder-kind').value,advanceDays:Number($('#reminder-advance').value),budget:budgetText?L.parseMoney(budgetText):null,note:$('#reminder-note').value.trim(),completedDates:original&&!changed?original.completedDates:[]};
+      const reminder={id:editingReminder||uid('reminder'),title,personId,date,monthDay:original&&!changed?original.monthDay:date.slice(5),calendar,lunar,repeat,kind:$('#reminder-kind').value,advanceDays:Number($('#reminder-advance').value),budget:budgetText?L.parseMoney(budgetText):null,note:$('#reminder-note').value.trim(),completedDates:original&&!changed?original.completedDates:[]};
       if(editingReminder) next.reminders[next.reminders.findIndex(item=>item.id===editingReminder)]=reminder; else next.reminders.push(reminder);
       B.persist(next); $('#reminder-dialog').close();
       if(S.isAnniversary(reminder)){V.reminderTab='dates';V.reminderMonth=reminder.date.slice(0,7);V.reminderDay=reminder.date;}
@@ -192,13 +227,19 @@
   function exportFavors() {
     const state=B.getState(),records=U.filteredFavors(state);
     const cell=value=>{let text=String(value??''); if(/^[\s\u0000-\u001f]*[=+\-@]/.test(text))text="'"+text; return '"'+text.replaceAll('"','""')+'"';};
-    const rows=[['日期','姓名','关系','收送','事项','类型','金额或估值（元）','礼物或事项说明','备注','已计入日常账本'],...records.map(favor=>{
+    const rows=[['日期','项目','姓名','关系','收送','事项','类型','金额或估值（元）','礼物或事项说明','备注','已计入日常账本'],...records.map(favor=>{
       const person=state.people.find(item=>item.id===favor.personId);
-      return [favor.date,person.name,person.relationship,favor.direction==='received'?'收到':'送出',favor.occasion,favor.form==='cash'?'礼金':'实物礼物',favor.amount===null?'':(favor.amount/100).toFixed(2),favor.description,favor.note,favor.ledgerEntryId?'是':'否'];
+      return [favor.date,nextProjectName(state,favor.projectId),person.name,person.relationship,favor.direction==='received'?'收到':'送出',favor.occasion,favor.form==='cash'?'礼金':'实物礼物',favor.amount===null?'':(favor.amount/100).toFixed(2),favor.description,favor.note,favor.ledgerEntryId?'是':'否'];
     })];
     B.download('\uFEFF'+rows.map(row=>row.map(cell).join(',')).join('\r\n'),`拾记-人情往来-${L.localDate()}.csv`,'text/csv;charset=utf-8'); B.toast(`已导出 ${records.length} 笔人情记录`);
   }
   const actions={
+    'reminder-prev':()=>{V.reminderPage=Math.max(1,V.reminderPage-1);B.render();},'reminder-next':()=>{V.reminderPage++;B.render();},
+    'new-project':()=>openProject(),'edit-project':button=>openProject(button.dataset.id),
+    'view-project':button=>{Object.assign(V,{project:button.dataset.id,tab:'records',person:'',direction:'',period:'all',search:'',page:1});B.render();},
+    'project-prev':()=>{V.projectPage=Math.max(1,V.projectPage-1);B.render();},'project-next':()=>{V.projectPage++;B.render();},
+    'people-prev':()=>{V.peoplePage=Math.max(1,V.peoplePage-1);B.render();},'people-next':()=>{V.peoplePage++;B.render();},
+    'delete-project':()=>{const id=editingProject;if(B.getState().favors.some(item=>item.projectId===id))throw new Error('请先将记录移出此项目');B.confirmAction('删除空项目？','仅删除此项目，无法撤销。','删除项目',()=>{const next=L.clone(B.getState());next.favorProjects=next.favorProjects.filter(item=>item.id!==id);B.persist(next);closeSocial();V.project='';V.tab='projects';B.render();B.toast('空项目已删除');});},
     'new-favor':()=>openFavor(), 'edit-favor':button=>openFavor(button.dataset.id),
     'new-person':()=>openPerson(), 'edit-person':button=>openPerson(button.dataset.id), 'view-person':button=>viewPerson(button.dataset.id),
     'new-reminder':()=>openReminder(), 'edit-reminder':button=>openReminder(button.dataset.id),
@@ -249,12 +290,15 @@
     const type=event.target.closest('[data-favor-type]');if(type){$('#favor-form').dataset.direction=type.dataset.favorType;document.querySelectorAll('[data-favor-type]').forEach(item=>{const active=item===type;item.classList.toggle('active',active);item.setAttribute('aria-pressed',String(active));});return;}
     const tab=event.target.closest('[data-social-tab]');if(tab){V.tab=tab.dataset.socialTab;B.render();return;}
     const direction=event.target.closest('[data-favor-direction]');if(direction){V.direction=direction.dataset.favorDirection;V.page=1;B.render();return;}
-    const reminderTab=event.target.closest('[data-reminder-tab]');if(reminderTab){V.reminderTab=reminderTab.dataset.reminderTab;V.reminderDay='';B.render();return;}
+    const reminderTab=event.target.closest('[data-reminder-tab]');if(reminderTab){V.reminderTab=reminderTab.dataset.reminderTab;V.reminderPage=1;V.reminderDay='';B.render();return;}
     const calendarDay=event.target.closest('[data-calendar-day]');if(calendarDay){const mobile=mobileDates();V.reminderDay=mobile?calendarDay.dataset.calendarDay:V.reminderDay===calendarDay.dataset.calendarDay?'':calendarDay.dataset.calendarDay;V.reminderScope='all';V.calendarOpen=false;B.render();if(mobile)openDayDetails();return;}
     if(!event.target.closest('button,a')){const row=event.target.closest('[data-favor-id]');if(row)openFavor(row.dataset.favorId);}
   });
   document.addEventListener('change',event=>{
-    if(['favor-person','favor-kind','favor-sync'].includes(event.target.id))favorFields();
+    if(['favor-person','favor-kind','favor-sync','favor-project'].includes(event.target.id))favorFields();
+    else if(event.target.id==='favor-project-filter'){V.project=event.target.value;V.page=1;B.render();}
+    else if(event.target.id==='reminder-calendar'){if(event.target.value==='lunar'){const lunar=window.Lunar.fromSolar($('#reminder-date').value);if(lunar){$('#reminder-lunar-year').value=lunar.year;$('#reminder-lunar-month').value=lunar.month;$('#reminder-lunar-day').value=lunar.day;$('#reminder-lunar-leap').checked=lunar.leap;}}updateLunarFields();}
+    else if(['reminder-date','reminder-lunar-year','reminder-lunar-month','reminder-lunar-day','reminder-lunar-leap'].includes(event.target.id))updateLunarFields();
     else if(event.target.id==='favor-person-filter'){V.person=event.target.value;V.page=1;B.render();}
     else if(event.target.id==='favor-period'){V.period=event.target.value;V.page=1;B.render();}
     else if(event.target.id==='reminder-person'){$('#reminder-new-person').hidden=event.target.value!=='__new';}
@@ -265,6 +309,7 @@
     if(event.target.id==='favor-form'){event.preventDefault();saveFavor();}
     else if(event.target.id==='person-form'){event.preventDefault();savePerson();}
     else if(event.target.id==='reminder-form'){event.preventDefault();saveReminder();}
+    else if(event.target.id==='project-form'){event.preventDefault();saveProject();}
   });
   function search(event){
     if(event.target.id!=='favor-search'||event.isComposing)return;
@@ -277,5 +322,5 @@
   function refreshDate() { const today=L.localDate(); if(today!==displayedDate&&!document.querySelector('dialog[open]')&&!document.activeElement?.matches('input,select,textarea')) { displayedDate=today;B.render(); } }
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDate();});
   setInterval(refreshDate,60000);
-  window.SocialApp={openFavor,openReminder,openPerson};
+  window.SocialApp={openFavor,openReminder,openPerson,openDayDetails};
 })();
