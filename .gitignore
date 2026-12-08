@@ -1,0 +1,6 @@
+.preview/
+node_modules/
+_site/
+*.log
+__pycache__/
+.design-history/

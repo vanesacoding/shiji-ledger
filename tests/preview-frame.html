@@ -1,0 +1,5 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>拾记 · 尺寸检查</title><style>html,body{margin:0;padding:0;background:#faf9f5}iframe{display:block;border:0}</style><iframe title="记账工具预览"></iframe><script>
+const query=new URLSearchParams(location.search),width=Number(query.get('width'))||1440,height=Number(query.get('height'))||1100;
+const routes=['overview','transactions','favors','reminders','budgets','settings'],route=routes.includes(query.get('view'))?query.get('view'):'overview';
+const frame=document.querySelector('iframe');frame.width=[320,390,768,1024,1440].includes(width)?width:1440;frame.height=Math.min(Math.max(height,600),2400);document.body.style.width=frame.width+'px';frame.src='../index.html#'+route;
+</script></html>

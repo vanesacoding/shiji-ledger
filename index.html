@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f5">
+  <meta name="description" content="拾记：个人记账、人情往来与备忘提醒。">
+  <title>拾记 · 记账与人情</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="拾记">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./sketch.css">
+  <script src="./social-core.js" defer></script>
+  <script src="./core.js" defer></script>
+  <script src="./icons.js" defer></script>
+  <script src="./render.js" defer></script>
+  <script src="./social-render.js" defer></script>
+  <script src="./app.js" defer></script>
+  <script src="./social.js" defer></script>
+  <script src="./pwa.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <aside class="sidebar" aria-label="主导航">
+    <a class="brand" href="#overview"><span class="brand-mark" data-icon="logo"></span><span>拾记</span></a>
+    <nav class="navigation">
+      <a href="#overview" data-view="overview"><span data-icon="book"></span><span>记账</span></a>
+      <a href="#favors" data-view="favors"><span data-icon="gift"></span><span>人情</span></a>
+      <a href="#reminders" data-view="reminders"><span data-icon="calendar"></span><span>提醒</span><span class="nav-count" id="reminder-count" hidden></span></a>
+    </nav>
+    <div class="sidebar-bottom">
+      <details class="book-menu"><summary aria-label="账本选项"><span id="sidebar-book-name">我的账本</span><span id="demo-label" class="demo-badge">示例</span><span data-icon="down"></span></summary><div class="menu-popover"><a href="#budgets"><span data-icon="pie"></span>月度预算</a><a href="#settings"><span data-icon="settings"></span>账本设置</a><button data-action="export-json"><span data-icon="download"></span>备份账本</button></div></details>
+    </div>
+  </aside>
+  <main id="main" class="main" tabindex="-1">
+    <div id="recovery-banner" class="recovery-banner" hidden></div>
+    <header class="page-header"><div class="page-title-wrap"><a href="#overview" class="icon-button" id="back-to-ledger" aria-label="返回记账" hidden><span data-icon="left"></span></a><h1 id="page-title">记账</h1></div><div class="header-actions"><div class="month-control"><button class="icon-button" data-action="previous-month" aria-label="上个月" title="上个月"><span data-icon="left"></span></button><label class="month-label"><span id="month-text">2026 年 12 月</span><span data-icon="down"></span><input id="month-picker" type="month" min="1900-01" max="9999-12" aria-label="选择月份"></label><button class="icon-button" data-action="next-month" aria-label="下个月" title="下个月"><span data-icon="right"></span></button></div><button class="button primary" id="main-action-button" data-action="new-entry"><span data-icon="plus"></span>记一笔</button></div></header>
+    <div id="view-content"></div>
+    <footer class="footer"><span class="storage-status" id="storage-status"><i></i>已保存在本地</span><button class="text-button" data-action="export-json">备份账本<span data-icon="arrow"></span></button></footer>
+  </main>
+  <dialog id="entry-dialog" class="entry-dialog">
+    <form id="entry-form" novalidate>
+      <div class="dialog-header"><div><h2 id="entry-title">记一笔</h2></div><button class="icon-button" type="button" data-action="close-entry" aria-label="关闭记账窗口"><span data-icon="close"></span></button></div>
+      <div class="type-switch" role="group" aria-label="收支类型"><button type="button" data-entry-type="expense" class="active" aria-pressed="true">支出</button><button type="button" data-entry-type="income" aria-pressed="false">收入</button></div>
+      <label class="amount-label" for="entry-amount">金额</label><div class="amount-field"><span>¥</span><input id="entry-amount" name="amount" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" maxlength="11" required aria-describedby="entry-error"></div>
+      <label class="field-label" id="category-label">选择分类</label><div class="category-picker" id="category-picker" role="group" aria-labelledby="category-label"></div>
+      <details id="entry-extra-fields" class="extra-fields"><summary>日期、账户与备注<span data-icon="down"></span></summary><div class="form-columns"><label class="field-label">日期<input id="entry-date" name="date" type="date" min="1900-01-01" max="9999-12-31" required></label><label class="field-label">付款账户<select id="entry-account" name="account"></select></label></div>
+      <label class="field-label" for="entry-note">备注 <span class="muted">（选填）</span></label><input id="entry-note" name="note" type="text" maxlength="100" placeholder="例如：午餐、咖啡、交通费" autocomplete="off"></details>
+      <p id="entry-error" class="form-error" role="alert"></p>
+      <div class="dialog-footer"><button class="text-button danger" id="delete-entry" data-action="delete-entry" type="button"><span data-icon="trash"></span>删除这笔</button><div><button class="button secondary" type="button" data-action="save-another">保存，再记一笔</button><button class="button primary" type="submit">保存账单</button></div></div>
+    </form>
+  </dialog>
+  <dialog id="budget-dialog" class="budget-dialog"><form id="budget-form" novalidate><div class="dialog-header"><div><h2>设置月度预算</h2></div><button class="icon-button" type="button" data-action="close-budget" aria-label="关闭预算窗口"><span data-icon="close"></span></button></div><p class="dialog-description" id="budget-month-label"></p><label class="field-label">月度总预算（元）<input id="budget-total" name="total" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"></label><p class="muted budget-hint">按分类分配预算，填 0 表示暂不设置。</p><div class="budget-fields" id="budget-fields"></div><p id="budget-error" class="form-error" role="alert"></p><div class="dialog-footer"><span class="muted">只调整当前月份</span><button class="button primary" type="submit">保存预算</button></div></form></dialog>
+  <dialog id="confirm-dialog" class="confirm-dialog"><div class="dialog-header"><h2 id="confirm-title">确认操作</h2><button class="icon-button" data-action="cancel-confirm" aria-label="关闭确认窗口"><span data-icon="close"></span></button></div><p id="confirm-message"></p><div class="dialog-footer"><button class="button secondary" data-action="cancel-confirm">取消</button><button class="button primary" id="confirm-button">确认</button></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <input id="import-file" type="file" accept=".json,application/json" hidden>
+  <noscript><p class="noscript">请启用 JavaScript 来打开拾记账本。</p></noscript>
+</body>
+</html>
