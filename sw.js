@@ -1,6 +1,6 @@
 'use strict';
 const CACHE_VERSION='shiji-shell-dev-0.4.0-2';
-const APP_FILES=['./','index.html','styles.css','sketch.css','heytea.css','core.js','icons.js','paper.js','render.js','app.js','social-core.js','social-render.js','social.js','pwa.js','favicon.svg','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable.png','icons/apple-touch-icon.png'];
+const APP_FILES=['./','index.html','styles.css','sketch.css','heytea.css','core.js','icons.js','paper.js','render.js','app.js','social-core.js','social-render.js','social.js','install-core.js','pwa.js','favicon.svg','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable.png','icons/apple-touch-icon.png'];
 const SCOPE=new URL(self.registration.scope);
 const CACHE_PREFIX='shiji-shell:'+SCOPE.pathname+':';
 const CACHE_NAME=CACHE_PREFIX+CACHE_VERSION;

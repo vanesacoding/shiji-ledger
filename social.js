@@ -24,9 +24,18 @@
     <dialog id="person-dialog" class="person-dialog"><form id="person-form" novalidate><div class="dialog-header"><div><h2 id="person-title">添加联系人</h2></div>${closeButton('person-dialog')}</div><label class="field-label">姓名<input id="person-name" maxlength="30" required placeholder="联系人姓名"></label><label class="field-label" style="margin-top:16px">关系<select id="person-relation">${options(S.RELATIONS,'朋友')}</select></label><label class="field-label" style="margin-top:16px">备注（选填）<input id="person-note" maxlength="200" placeholder="例如：大学室友；同名时便于区分"></label><p class="social-form-hint">有往来或提醒的联系人需先解除关联，才能删除。</p><p id="person-error" class="form-error" role="alert"></p><div class="dialog-footer"><button class="text-button danger" type="button" id="person-delete" data-action="delete-person">${icon('trash')}删除联系人</button><button class="button primary" type="submit">保存联系人</button></div></form></dialog>
     <dialog id="reminder-dialog" class="reminder-dialog"><form id="reminder-form" novalidate><div class="dialog-header"><div><h2 id="reminder-title">新建提醒</h2></div>${closeButton('reminder-dialog')}</div><div class="occasion-presets" aria-label="快捷填写"><button type="button" data-date-preset="朋友生日">朋友生日</button><button type="button" data-date-preset="结婚纪念日">结婚纪念日</button><button type="button" data-date-preset="孩子生日">孩子生日</button></div><label class="field-label">名称<input id="reminder-name" maxlength="80" required placeholder="例如：妈妈爸爸的结婚纪念日"></label><div class="form-columns" style="margin-top:16px"><label class="field-label">关联联系人<select id="reminder-person"></select></label><label class="field-label">事项类型<select id="reminder-kind">${options(S.REMINDER_KINDS,'生日')}</select></label></div><div id="reminder-new-person" class="new-person-fields" hidden><label class="field-label">姓名<input id="reminder-person-name" maxlength="30" placeholder="例如：妈妈、朵朵"></label><label class="field-label">关系<select id="reminder-person-relation">${options(S.RELATIONS,'家人')}</select></label></div><div class="form-columns"><label class="field-label">下一次日期<input id="reminder-date" type="date" min="1900-01-01" max="9998-12-31" required></label><label class="field-label">重复<select id="reminder-repeat"><option value="none">不重复</option><option value="yearly">每年重复</option></select></label></div><div class="form-columns"><label class="field-label">提前提醒<select id="reminder-advance">${S.ADVANCES.map(days=>`<option value="${days}">${days?`提前 ${days} 天`:'当天'}</option>`).join('')}</select></label><label class="field-label">礼物预算（元，选填）<input id="reminder-budget" inputmode="decimal" maxlength="11" placeholder="例如：300"></label></div><label class="field-label">备忘（选填）<input id="reminder-note" maxlength="200" placeholder="例如：准备咖啡杯，提前寄出"></label><p class="social-form-hint">按阳历记录；生日和纪念日在日历圈出。记录送礼后，年度提醒自动顺延。</p><p id="reminder-error" class="form-error" role="alert"></p><div class="dialog-footer"><button class="text-button danger" id="reminder-delete" type="button" data-action="delete-reminder">${icon('trash')}删除提醒</button><button class="button primary" type="submit">保存提醒</button></div></form></dialog>
     <dialog id="person-detail-dialog" class="person-detail-dialog"></dialog>
+    <dialog id="day-detail-dialog" class="day-detail-dialog" aria-labelledby="day-detail-title"></dialog>
   `);
-  const dialogIds=['favor-dialog','person-dialog','reminder-dialog','person-detail-dialog'];
+  const dialogIds=['favor-dialog','person-dialog','reminder-dialog','person-detail-dialog','day-detail-dialog'];
   function closeSocial() { dialogIds.forEach(id=>{if($('#'+id).open) $('#'+id).close();}); }
+  const mobileDates=()=>window.matchMedia('(max-width: 700px)').matches&&B.getView()==='reminders'&&V.reminderTab==='dates';
+  function openDayDetails() {
+    if(!mobileDates()||!V.reminderDay)return;
+    closeSocial(); $('#day-detail-dialog').innerHTML=U.anniversaryAgenda(B.getState(),true); $('#day-detail-dialog').showModal();
+  }
+  $('#day-detail-dialog').addEventListener('close',()=>{
+    if(B.getView()==='reminders'&&V.reminderDay&&!document.querySelector('dialog[open]'))$(`[data-calendar-day="${V.reminderDay}"]`)?.focus({preventScroll:true});
+  });
   function canEdit() { if(!B.isWritable()) { B.toast('请先恢复数据或重建账本'); return false; } return true; }
   function favorFields() {
     const gift=$('#favor-kind').value==='gift';
@@ -101,7 +110,7 @@
         if(!next.reminders[index].personId) next.reminders[index].personId=personId;
         next.reminders[index]=S.completeReminder(next.reminders[index],L.localDate(),originOccurrence);
       }
-      B.persist(next); $('#favor-dialog').close(); B.render(); B.toast(originReminder?'人情已保存，提醒已完成':'人情记录已保存');
+      B.persist(next); $('#favor-dialog').close(); B.render(); if(originReminder)openDayDetails(); B.toast(originReminder?'人情已保存，提醒已完成':'人情记录已保存');
     } catch(error) { $('#favor-error').textContent=error.message; }
   }
   function openPerson(id=null) {
@@ -168,7 +177,7 @@
       B.persist(next); $('#reminder-dialog').close();
       if(S.isAnniversary(reminder)){V.reminderTab='dates';V.reminderMonth=reminder.date.slice(0,7);V.reminderDay=reminder.date;}
       else {V.reminderTab='pending';V.reminderDay='';V.reminderScope='all';}
-      B.render(); B.toast('日期与提醒已保存');
+      B.render(); openDayDetails(); B.toast('日期与提醒已保存');
     } catch(error) { $('#reminder-error').textContent=error.message; }
   }
   function complete(id,undo=false,expectedDate) {
@@ -241,7 +250,7 @@
     const tab=event.target.closest('[data-social-tab]');if(tab){V.tab=tab.dataset.socialTab;B.render();return;}
     const direction=event.target.closest('[data-favor-direction]');if(direction){V.direction=direction.dataset.favorDirection;V.page=1;B.render();return;}
     const reminderTab=event.target.closest('[data-reminder-tab]');if(reminderTab){V.reminderTab=reminderTab.dataset.reminderTab;V.reminderDay='';B.render();return;}
-    const calendarDay=event.target.closest('[data-calendar-day]');if(calendarDay){V.reminderDay=V.reminderDay===calendarDay.dataset.calendarDay?'':calendarDay.dataset.calendarDay;V.reminderScope='all';V.calendarOpen=false;B.render();return;}
+    const calendarDay=event.target.closest('[data-calendar-day]');if(calendarDay){const mobile=mobileDates();V.reminderDay=mobile?calendarDay.dataset.calendarDay:V.reminderDay===calendarDay.dataset.calendarDay?'':calendarDay.dataset.calendarDay;V.reminderScope='all';V.calendarOpen=false;B.render();if(mobile)openDayDetails();return;}
     if(!event.target.closest('button,a')){const row=event.target.closest('[data-favor-id]');if(row)openFavor(row.dataset.favorId);}
   });
   document.addEventListener('change',event=>{
