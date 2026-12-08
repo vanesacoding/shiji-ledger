@@ -42,3 +42,23 @@
 - 安装引导放在账本菜单，手机有可关闭的轻提示；提供 iPhone / iPad 与安卓分步说明，能力允许时调用系统安装请求。
 - 加入主屏幕图标、离线静态资源与显式更新提示。安装不改变本地保存方式，也不承诺自动后台推送；继续通过 ICS 提供手机日历提醒。
 - 通过 GitHub Actions 构建并发布到 GitHub Pages，不发布设备账本、备份、截图或设计历史。
+
+# 第六轮：按 heytea-style 优化视觉
+
+用户原话：“用 go.colaskill.com/heytea 的 heytea-style 这个 skill 再优化下风格”。短链无法直连时，从 Cola Skill 目录找到同名项目，读取 Hchen1218/heytea-style 的原始 SKILL.md、风格、字体与评价规范，并查看其字体和小人参考板。固定参考版本为 `d5125372adcc945c2314cfb649c50407379a18ab`。
+
+该 skill 的照片、海报、桌宠流程不适用于本次网站改稿；按用户指定范围提取视觉规则，沿用当前产品结构和小字号偏好。
+
+- 白色留白和黑色为主，少量浅黄用于礼物和选中状态；原有冷白、米黄背景选项保留。
+- 独立绘制「拾记」「记账」「人情」「提醒」字形，使用歪扭骨架、独立笔画和轻微压力变化。正文与数字继续使用常规字体。
+- 记账是小人拿笔与账本，送礼是小人与礼盒，提醒是小人在日历圈日期；每页仅一处小幅线描，与具体动作有关。
+- 图表、明细、联系人、弹窗、安装引导与手机导航统一色彩和线条。新资源加入离线缓存与发布构建。
+
+使用的私有参考记录及用途：
+
+- `private-assets/reference-cutouts/lettering/title-blocks/title_salty_cheese_crooked.png`：不齐的字形骨架和字距。
+- `private-assets/reference-cutouts/lettering/title-blocks/title_tiramisu_heavy_black.png`：独立墨线与轻重关系。
+- `private-assets/reference-cutouts/figures/full-poses/worker_carry_basket.png`：搬运与送礼动作的简化关系。
+- `private-assets/reference-cutouts/figures/full-poses/worker_large_reading.png`：小人与纸张物件的接触关系。
+
+以上只作线条与动作研究，最终网站使用原创代码绘图，参考板不进入发布。

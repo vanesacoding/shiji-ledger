@@ -71,7 +71,10 @@
     document.title=`${info[0]} · 拾记`;
     $('#sidebar-book-name').textContent=state.bookName;
     $('#demo-label').hidden=!state.demo;
-    $('#page-title').textContent=info[1];
+    $('#page-title').innerHTML=window.Paper?window.Paper.heading(view,info[1]):U.esc(info[1]);
+    let doodle=$('#page-doodle');
+    if(!doodle){doodle=document.createElement('span');doodle.id='page-doodle';doodle.setAttribute('aria-hidden','true');$('.page-title-wrap').append(doodle);}
+    doodle.innerHTML=window.Paper?.scene(view)||'';
     $('.month-control').hidden=['favors','reminders','settings'].includes(view);
     $('#back-to-ledger').hidden=!['transactions','budgets','settings'].includes(view);
     const mainAction=$('#main-action-button');

@@ -1,8 +1,10 @@
 # 拾记
 
-个人记账、人情往来与备忘提醒工具。采用暖纸白、墨色细线与原创线描插图，正文以 13px 左右为主；文案直接描述功能。纯 HTML、CSS、JavaScript 实现，没有运行时依赖，可直接放到 GitHub Pages。
+个人记账、人情往来与备忘提醒工具。采用白底留白、原创手写字与黑线小人涂鸦，正文以 13px 左右为主；文案直接描述功能。纯 HTML、CSS、JavaScript 实现，没有运行时依赖，可直接放到 GitHub Pages。
 
 在线使用：[拾记](https://vanesacoding.github.io/shiji-ledger/) · [GitHub 源码](https://github.com/vanesacoding/shiji-ledger)
+
+视觉参考用户指定的 [heytea-style Skill](https://github.com/Hchen1218/heytea-style/blob/d5125372adcc945c2314cfb649c50407379a18ab/SKILL.md)。将其留白、歪扭手写笔画与微型小人动作规则转用于工具界面：品牌和三个主标题使用独立绘制的字形，记账、送礼、圈日期各有一处原创线描。正文、金额与表单保持可读的常规字体，采用少量浅黄提示交互状态。参考图片仅作私有研究，没有包含在网站或仓库中；不使用喜茶官方品牌标识。
 
 ## 本地体验
 
@@ -95,4 +97,4 @@ npm test
 
 如已安装 Python Playwright 和 Chromium，可在本地服务运行时执行 `python tests/ui_smoke.py`，验证记账、编辑、筛选、导出、预算、备份恢复、多页同步与多种屏幕尺寸。该可选脚本已随界面结构调整，本轮未运行。预览截图保存在 `.preview/`，不包含在发布文件中。
 
-应用代码：`core.js` 为记账与备份，`social-core.js` 为人情 / 提醒与日历；`render.js`、`social-render.js` 为界面；`app.js`、`social.js` 为交互与保存；`styles.css`、`sketch.css` 为样式。无需构建即可发布。
+应用代码：`core.js` 为记账与备份，`social-core.js` 为人情 / 提醒与日历；`render.js`、`social-render.js` 为界面；`app.js`、`social.js` 为交互与保存；`paper.js` 为原创字形与手绘场景，`heytea.css` 为当前视觉层；`styles.css`、`sketch.css` 保留基础布局和公共组件。可直接本地预览；发布时执行 `npm run build` 生成完整网站和离线版本。

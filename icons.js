@@ -1,6 +1,6 @@
 window.icon = function (name, className = '') {
   const paths = {
-    logo: '<path d="M6 6.5h12v14H6z"/><path d="M9 3.5h9v3M9 10h6M9 14h4"/>',
+    logo: '<path d="m5.5 6 12-1 .6 15.5-12 .5-.6-13m3-4 10-1 .4 15M9 10.5l5.8-.4m-5.5 4.6 4-.2"/>',
     grid: '<rect x="4" y="4" width="6" height="6" rx="1.2"/><rect x="14" y="4" width="6" height="6" rx="1.2"/><rect x="4" y="14" width="6" height="6" rx="1.2"/><rect x="14" y="14" width="6" height="6" rx="1.2"/>',
     list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
     pie: '<path d="M10 3a9 9 0 1 0 11 11H10z"/><path d="M14 3v7h7a9 9 0 0 0-7-7Z"/>',
@@ -16,11 +16,11 @@ window.icon = function (name, className = '') {
     bag: '<path d="m5 8-1 13h16L19 8ZM8 9V6a4 4 0 0 1 8 0v3"/>',
     train: '<rect x="6" y="3" width="12" height="16" rx="3"/><path d="M6 10h12M9 15h.01M15 15h.01M9 19l-2 3m8-3 2 3M12 3v7"/>',
     sparkles: '<path d="m12 3 2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6ZM20 2v4m-2-2h4"/>',
-    book: '<path d="M12 6v15M3 4c4-1 6 0 9 2 3-2 5-3 9-2v14c-4-1-6 0-9 2-3-2-5-3-9-2Z"/>',
+    book: '<path d="m3 4 5.5.4 3.1 2 .8 14M13 6l4-2.2 4.2.5-.5 14-4.5.3-3.8 2.2-5.3-2.2-4-.3-.4-12m3.5 1.5 2.5 1m7-1 2.1-.5"/>',
     heart: '<path d="M20 5a5 5 0 0 0-8 1 5 5 0 0 0-8-1c-5 5 3 11 8 15 5-4 13-10 8-15Z"/>',
     more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
     briefcase: '<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V3h8v4M3 12c6 4 12 4 18 0M12 12v4"/>',
-    gift: '<path d="M4 11h16v10H4ZM3 7h18v4H3ZM12 7v14M12 7c-7 0-8-5-4-5 3 0 4 5 4 5Zm0 0c7 0 8-5 4-5-3 0-4 5-4 5Z"/>',
+    gift: '<path d="m3.2 7.5 17.4-.7.4 4-18 .7.2-3.3m1 5-.1 7.6 16 .1-.2-8.3m-8-4.8.5 12.8m-.3-13.1-5-3.5.2-2.3 3.2 1.2L12 7m1-.5 2.6-4 3 .4-.9 2.5-4.7 1.3"/>',
     trend: '<path d="m3 17 6-6 4 4 8-10M15 5h6v6"/>',
     coins: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 4 16 4 16 0V6M4 12v6c0 4 16 4 16 0v-6"/>',
     wallet: '<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 5 17 2v3M21 11h-6v4h6"/>',
@@ -32,7 +32,7 @@ window.icon = function (name, className = '') {
     download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/>',
     upload: '<path d="M12 16V4m-5 5 5-5 5 5M4 16v5h16v-5"/>',
     check: '<path d="m5 12 4 4L19 6"/>',
-    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18M8 15h.01m4 0h.01m4 0h.01"/>',
+    calendar: '<path d="m3.5 5.3 17-.7.4 16-17.7.2.1-13.7m3.8-4.4.2 5.5m9.7-5.4-.3 5.1M4 11.4l16-.5m-12.5 5 2.4.2m4.3-.6 2 .1"/>',
     shield: '<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z"/><path d="m8 12 3 3 5-6"/>',
     leaf: '<path d="M5 19C-1 7 10 4 21 3c0 12-4 19-14 15M5 21 16 9"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>'

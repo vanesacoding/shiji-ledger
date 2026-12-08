@@ -1,13 +1,13 @@
 {
   "name": "shiji-ledger",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "description": "拾记：可以部署到 GitHub Pages 的清爽个人账本",
   "scripts": {
     "start": "node scripts/serve.cjs",
     "build": "node scripts/build.cjs",
     "test": "node --test tests/core.test.cjs tests/social.test.cjs tests/filters.test.cjs tests/anniversaries.test.cjs tests/pwa.test.cjs",
-    "check": "node --check core.js && node --check icons.js && node --check render.js && node --check app.js && node --check social-core.js && node --check social-render.js && node --check social.js && node --check pwa.js && node --check sw.js && node --check scripts/build.cjs"
+    "check": "node --check core.js && node --check icons.js && node --check paper.js && node --check render.js && node --check app.js && node --check social-core.js && node --check social-render.js && node --check social.js && node --check pwa.js && node --check sw.js && node --check scripts/build.cjs"
   },
   "engines": { "node": ">=18" }
 }
