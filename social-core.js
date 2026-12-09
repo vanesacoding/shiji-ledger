@@ -9,6 +9,7 @@
   const RELATIONS = ['朋友','家人','同事','同学','其他'];
   const REMINDER_KINDS = ['生日','结婚纪念日','纪念日','婚礼','其他'];
   const ADVANCES = [0,1,3,7,14,30];
+  const PROJECT_CATEGORIES=[{id:'wedding',name:'婚礼人情'},{id:'birthday',name:'生日送礼'},{id:'parenting',name:'育儿人情'},{id:'other',name:'其他人情'}];
   const pad = value => String(value).padStart(2,'0');
   const dateText = date => `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}`;
   function addDays(value,amount) { const date=new Date(`${value}T12:00:00`); date.setDate(date.getDate()+amount); return dateText(date); }
@@ -75,6 +76,27 @@
     totals.difference=totals.received-totals.given;
     return totals;
   }
+  function migrateProjects(input){
+    const result=JSON.parse(JSON.stringify(input));
+    if(!Array.isArray(result.favorProjects))return result;
+    const ids=new Set(result.favorProjects.map(item=>item?.id)),names=new Set(result.favorProjects.map(item=>item?.name));
+    const extra=[],byProject=new Map();
+    if(Array.isArray(result.favors))for(const item of result.favors){if(!item)continue;if(!byProject.has(item.projectId))byProject.set(item.projectId,[]);byProject.get(item.projectId).push(item);}
+    for(const project of result.favorProjects){
+      if(!project)continue;
+      const records=byProject.get(project.id)||[];
+      const directions=new Set(records.map(item=>item.direction));
+      project.category=PROJECT_CATEGORIES.some(item=>item.id===project.category)?project.category:'other';
+      project.direction=directions.has('received')?'received':directions.has('given')?'given':project.direction||'received';
+      if(directions.has('received')&&directions.has('given')){
+        let suffix=1,id,name;
+        do{id=String(project.id).slice(0,82)+'-given-'+suffix;name=String(project.name).slice(0,28)+`（送出${suffix===1?'':suffix}）`;suffix++;}while(ids.has(id)||names.has(name));
+        ids.add(id);names.add(name);extra.push({...project,id,name,direction:'given'});
+        records.filter(item=>item.direction==='given').forEach(item=>item.projectId=id);
+      }
+    }
+    result.favorProjects.push(...extra);return result;
+  }
   function validate(input,validDate,entries) {
     const people=input.people, favors=input.favors, reminders=input.reminders;
     if(!Array.isArray(people)||people.length>10000||!Array.isArray(favors)||favors.length>50000||!Array.isArray(reminders)||reminders.length>10000) throw new Error('人情或提醒数据格式不正确');
@@ -88,23 +110,24 @@
     });
     const personIds=new Set(ids); ids.clear(); const linkedIds=new Set();
     const projects=input.favorProjects===undefined?[]:input.favorProjects;
-    if(!Array.isArray(projects)||projects.length>10000)throw new Error('人情项目数据无效');
+    if(!Array.isArray(projects)||projects.length>20000)throw new Error('人情项目数据无效');
     const projectNames=new Set();
     const cleanProjects=projects.map(project=>{
-      if(!project||!validId(project.id)||ids.has(project.id)||!text(project.name,40)||!project.name.trim()||projectNames.has(project.name.trim())||!text(project.note,200)||!(project.date===''||validDate(project.date)))throw new Error('人情项目名称、日期或编号无效');
-      ids.add(project.id);projectNames.add(project.name.trim());return {id:project.id,name:project.name.trim(),date:project.date,note:project.note};
+      if(!project||!validId(project.id)||ids.has(project.id)||!text(project.name,40)||!project.name.trim()||projectNames.has(project.name.trim())||!text(project.note,200)||!(project.date===''||validDate(project.date))||!PROJECT_CATEGORIES.some(item=>item.id===project.category)||!['received','given'].includes(project.direction))throw new Error('人情项目名称、大类、方向或日期无效');
+      ids.add(project.id);projectNames.add(project.name.trim());return {id:project.id,name:project.name.trim(),category:project.category,direction:project.direction,date:project.date,note:project.note};
     });
-    const projectIds=new Set(ids);ids.clear();
+    const projectIds=new Set(ids),projectMap=new Map(cleanProjects.map(item=>[item.id,item]));ids.clear();
     const cleanFavors=favors.map(favor=>{
       if(!favor||!validId(favor.id)||ids.has(favor.id)||!personIds.has(favor.personId)||!['received','given'].includes(favor.direction)||!['cash','gift'].includes(favor.form)||!OCCASIONS.includes(favor.occasion)||!validDate(favor.date)||!(money(favor.amount)||(favor.form==='gift'&&favor.amount===null))||!text(favor.description,100)||!text(favor.note,200)||(favor.form==='gift'&&!favor.description.trim())) throw new Error('人情记录格式不正确');
       ids.add(favor.id);
       const ledgerEntryId=favor.ledgerEntryId||null;
       if(ledgerEntryId) {
         const entry=entries.find(item=>item.id===ledgerEntryId);
-        if(favor.form!=='cash'||linkedIds.has(ledgerEntryId)||!entry||entry.amount!==favor.amount||entry.date!==favor.date||entry.type!==(favor.direction==='received'?'income':'expense')||entry.category!==(favor.direction==='received'?'social-receive':'social-give')) throw new Error('关联的人情账单不一致');
+        if(linkedIds.has(ledgerEntryId)||!entry||entry.amount!==favor.amount||entry.date!==favor.date||entry.type!==(favor.direction==='received'?'income':'expense')||entry.category!==(favor.direction==='received'?'social-receive':'social-give')) throw new Error('关联的人情账单不一致');
         linkedIds.add(ledgerEntryId);
       }
       const projectId=favor.projectId??null;if(projectId!==null&&!projectIds.has(projectId))throw new Error('人情记录关联的项目不存在');
+      if(projectId&&projectMap.get(projectId).direction!==favor.direction)throw new Error('人情方向与主要项目不一致，请选择对应的收入或送出项目');
       return {id:favor.id,personId:favor.personId,projectId,direction:favor.direction,form:favor.form,occasion:favor.occasion,date:favor.date,amount:favor.amount,description:favor.description,note:favor.note,ledgerEntryId};
     });
     ids.clear();
@@ -118,7 +141,8 @@
       if(reminder.repeat==='yearly'&&((calendar==='solar'&&reminder.date!==dateInYear(monthDay,Number(reminder.date.slice(0,4))))||reminder.completedDates.some(date=>date>=reminder.date))) throw new Error('重复提醒日期与完成记录不一致');
       if(reminder.repeat==='none'&&reminder.completedDates.some(date=>date!==reminder.date)) throw new Error('提醒完成日期无效');
       ids.add(reminder.id);
-      return {id:reminder.id,title:reminder.title.trim(),personId:reminder.personId,date:reminder.date,monthDay,calendar,lunar:lunar?{month:lunar.month,day:lunar.day,leap:lunar.leap}:null,repeat:reminder.repeat,kind:reminder.kind,advanceDays:reminder.advanceDays,budget:reminder.budget,note:reminder.note,completedDates:[...reminder.completedDates].sort()};
+      if(reminder.syncLedger!==undefined&&typeof reminder.syncLedger!=='boolean')throw new Error('提醒记账选项无效');
+      return {id:reminder.id,title:reminder.title.trim(),personId:reminder.personId,date:reminder.date,monthDay,calendar,lunar:lunar?{month:lunar.month,day:lunar.day,leap:lunar.leap}:null,repeat:reminder.repeat,kind:reminder.kind,advanceDays:reminder.advanceDays,budget:reminder.budget,note:reminder.note,syncLedger:reminder.syncLedger===true,completedDates:[...reminder.completedDates].sort()};
     });
     return {people:cleanPeople,favors:cleanFavors,favorProjects:cleanProjects,reminders:cleanReminders};
   }
@@ -128,12 +152,13 @@
     ];
     const favors=[
       {id:'favor-1',personId:'person-lin',direction:'received',form:'cash',occasion:'生日',date:addDays(today,-2),amount:50000,description:'生日红包（示例）',note:'',ledgerEntryId:null},
-      {id:'favor-2',personId:'person-lin',direction:'given',form:'gift',occasion:'乔迁',date:addDays(today,-1),amount:15000,description:'咖啡杯（示例）',note:'礼物价值为估算',ledgerEntryId:null}
-    ].map(favor=>({...favor,projectId:null}));
+      {id:'favor-2',personId:'person-lin',direction:'given',form:'gift',occasion:'生日',date:addDays(today,-1),amount:15000,description:'咖啡杯（示例）',note:'礼物价值为估算',ledgerEntryId:null}
+    ].map(favor=>({...favor,projectId:favor.direction==='given'?'project-birthday':null}));
+    const favorProjects=[{id:'project-birthday',name:'今年生日送礼（示例）',category:'birthday',direction:'given',date:'',note:''}];
     const reminders=[
       {id:'reminder-lin',title:'林晓生日 · 准备礼物',personId:'person-lin',date:addDays(today,3),repeat:'yearly',kind:'生日',advanceDays:7,budget:30000,note:'生日提醒示例，可填写礼物备忘。',completedDates:[]}
-    ].map(reminder=>({...reminder,monthDay:reminder.date.slice(5),calendar:'solar',lunar:null}));
-    return {people,favors,favorProjects:[],reminders};
+    ].map(reminder=>({...reminder,monthDay:reminder.date.slice(5),calendar:'solar',lunar:null,syncLedger:false}));
+    return {people,favors,favorProjects,reminders};
   }
   function calendar(reminders,now=new Date()) {
     const escape=value=>String(value).replaceAll('\\','\\\\').replace(/\r?\n|\r/g,'\\n').replaceAll(';','\\;').replaceAll(',','\\,');
@@ -161,5 +186,5 @@
       chunks.push(current); return chunks.join('\r\n');
     }).join('\r\n')+'\r\n';
   }
-  return {OCCASIONS,RELATIONS,REMINDER_KINDS,ADVANCES,addDays,daysBetween,dateInYear,occurrenceInYear,monthGrid,isAnniversary,anniversaryMonth,completeReminder,undoReminder,remindersWithStatus,favorTotals,validate,demo,calendar};
+  return {OCCASIONS,RELATIONS,REMINDER_KINDS,ADVANCES,PROJECT_CATEGORIES,migrateProjects,addDays,daysBetween,dateInYear,occurrenceInYear,monthGrid,isAnniversary,anniversaryMonth,completeReminder,undoReminder,remindersWithStatus,favorTotals,validate,demo,calendar};
 });

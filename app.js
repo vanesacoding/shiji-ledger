@@ -11,14 +11,14 @@
   try {
     lastRaw=localStorage.getItem(KEY);
     if (lastRaw===null) {
-      state=L.makeEmpty();
+      state=L.makeDemo();
       try { const raw=JSON.stringify(state); localStorage.setItem(KEY,raw); lastRaw=raw; }
       catch { temporary=true; }
     } else {
       try { state=L.validateState(JSON.parse(lastRaw)); }
       catch { corruptRaw=lastRaw; state=L.makeEmpty(); }
     }
-  } catch { temporary=true; state=L.makeEmpty(); }
+  } catch { temporary=true; state=L.makeDemo(); }
 
   function toast(message) {
     clearTimeout(toastTimer);
@@ -203,10 +203,27 @@
     download(L.csv(entries),`拾记-${month}${filtered&&view==='transactions'?'-筛选明细':'-收支明细'}.csv`,'text/csv;charset=utf-8');
     toast(`已导出 ${entries.length} 笔账单`);
   }
+  function exportBackup(){
+    if(corruptRaw!==null){exportJson();return;}
+    download(window.Backup.toCsv(state),`拾记-完整账本-${L.localDate()}.csv`,'text/csv;charset=utf-8');
+    toast('完整账本 CSV 已导出');
+  }
   function showChartEntries(options={}) {
     filters={search:'',date:options.date||'',type:options.type||'expense',category:options.category||'',account:''};
     page=1;
     location.hash='transactions';
+  }
+  function requestDeleteEntry(id) {
+    if(corruptRaw!==null){toast('请先恢复数据，或重建空白账本');return;}
+    const entry=state.entries.find(item=>item.id===id);
+    if(!entry){toast('这笔账单已不存在');return;}
+    const linked=state.favors.find(item=>item.ledgerEntryId===id);
+    if(linked){window.SocialApp.requestDelete('favor',linked.id);return;}
+    confirmAction('删除这一笔？',`${entry.date} · ${entry.note||U.category(entry.category).name}\n${entry.type==='expense'?'支出':'收入'} ¥${L.money(entry.amount)}。删除后无法撤销。`,'确认删除',()=>{
+      persist(L.removeRecord(state,'entry',id));
+      if($('#entry-dialog').open)$('#entry-dialog').close();
+      render();toast('这笔账单已删除');
+    });
   }
   const actions={
     'new-entry':()=>openEntry(), 'close-entry':()=>$('#entry-dialog').close(),
@@ -218,18 +235,11 @@
     'chart-category':button=>showChartEntries({category:button.dataset.category}),
     'chart-type':button=>showChartEntries({type:button.dataset.type}),
     'clear-chart-date':()=>{filters.date='';page=1;render();$('#search-input').focus({preventScroll:true});},
-    'export-json':exportJson, 'export-csv':()=>exportCsv(), 'export-month-csv':()=>exportCsv(false),
+    'export-backup':exportBackup, 'export-json':exportJson, 'export-csv':()=>exportCsv(), 'export-month-csv':()=>exportCsv(false),
     'import-json':()=>$('#import-file').click(),
     'export-raw':()=>download(corruptRaw||'',`拾记-原始数据-${L.localDate()}.json`,'application/json;charset=utf-8'),
     'cancel-confirm':()=>{ pendingConfirm=null; $('#confirm-dialog').close(); },
-    'delete-entry':()=>{
-      const id=editingId, entry=state.entries.find(item=>item.id===id);
-      if (!entry) return;
-      confirmAction('删除这一笔？',`${entry.date} · ${entry.note||U.category(entry.category).name}\n${entry.type==='expense'?'支出':'收入'} ¥${L.money(entry.amount)}。删除后无法撤销。`,'确认删除',()=>{
-        const next=L.clone(state); next.entries=next.entries.filter(item=>item.id!==id);
-        persist(next); $('#entry-dialog').close(); render(); toast('这笔账单已删除');
-      });
-    },
+    'delete-entry':()=>requestDeleteEntry(editingId),
     'clear-data':()=>{
       confirmAction('开始空白账本？','将清空当前全部账单、人情、联系人、提醒和预算，包括示例及你新增的记录。账本名称和配色保留。需要保留的内容请先下载备份，清空后无法撤销。','清空并开始',()=>{
         const next=L.makeEmpty(); next.bookName=state.bookName; next.theme=state.theme;
@@ -316,10 +326,10 @@
     const file=event.target.files[0]; event.target.value='';
     if (!file) return;
     try {
-      if (file.size>5*1024*1024) throw new Error('文件超过 5 MB，请选择较小的拾记备份');
+      if (file.size>20*1024*1024) throw new Error('文件超过 20 MB，请选择较小的拾记备份');
       let backup;
-      try { backup=L.validateState(JSON.parse((await file.text()).replace(/^\uFEFF/,''))); }
-      catch(error) { throw new Error(error instanceof SyntaxError?'文件无法读取，请选择拾记导出的 JSON 备份':error.message); }
+      try {const text=(await file.text()).replace(/^\uFEFF/,'');backup=text.trimStart().startsWith('{')?L.validateState(JSON.parse(text)):window.Backup.fromCsv(text);}
+      catch(error) { throw new Error(error instanceof SyntaxError?'请选择拾记导出的 CSV 或 JSON 备份':error.message); }
       confirmAction('用备份恢复账本？',`包含 ${backup.entries.length} 笔账单、${backup.favors.length} 笔人情、${backup.people.length} 位联系人、${backup.reminders.length} 项提醒。导入会替换当前所有数据，建议先下载备份。`,'确认恢复',()=>{
         persist(backup,true); page=1; filters={search:'',type:'',category:'',account:''};
         const latest=U.sortEntries(state.entries)[0]; month=latest?.date.slice(0,7)||L.localDate().slice(0,7);
@@ -345,7 +355,7 @@
       if (event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom) { dialog.close(); if(dialog.id==='confirm-dialog') pendingConfirm=null; }
     });
   });
-  window.BookApp={getState:()=>state,getMonth:()=>month,getView:()=>view,isWritable:()=>corruptRaw===null,persist,render,toast,confirmAction,download,openEntry};
+  window.BookApp={getState:()=>state,getMonth:()=>month,getView:()=>view,isWritable:()=>corruptRaw===null,persist,render,toast,confirmAction,download,openEntry,requestDeleteEntry};
   render();
   if(temporary) toast('当前浏览器无法持久保存，请下载备份保留记录');
 })();

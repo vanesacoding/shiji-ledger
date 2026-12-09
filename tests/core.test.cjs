@@ -94,5 +94,8 @@ test('旧版大示例与用户后来新增、修改的记录在升级时完整�
   legacy.entries.push({...legacy.entries[0],id:'my-own-entry',amount:1234,note:'我自己的账单'});
   legacy.people[0].name='我自己的联系人';
   legacy.reminders[0].note='我自己填写的备忘';
-  assert.deepEqual(L.validateState(legacy),legacy);
+  const upgraded=L.validateState(legacy);
+  assert.equal(upgraded.version,L.VERSION);
+  for(const field of ['entries','people','favors','budgets'])assert.deepEqual(upgraded[field],legacy[field]);
+  legacy.reminders.forEach((item,index)=>{for(const [key,value] of Object.entries(item))assert.deepEqual(upgraded.reminders[index][key],value);});
 });

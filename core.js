@@ -4,7 +4,7 @@
   else root.Ledger = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const VERSION = 3;
+  const VERSION = 4;
   const S = typeof module === 'object' && module.exports ? require('./social-core.js') : globalThis.Social;
   const MAX_CENTS = 9999999999;
   const CATEGORIES = [
@@ -86,7 +86,7 @@
     return state;
   }
   function validateState(input) {
-    if (!input || ![1,2,VERSION].includes(input.version) || !Array.isArray(input.entries) || input.entries.length > 50000) throw new Error('这不是受支持的拾记备份文件');
+    if (!input || ![1,2,3,VERSION].includes(input.version) || !Array.isArray(input.entries) || input.entries.length > 50000) throw new Error('这不是受支持的拾记备份文件');
     const result = makeEmpty();
     if (typeof input.bookName !== 'string' || !input.bookName.trim() || input.bookName.length > 20) throw new Error('账本名称无效');
     result.bookName = input.bookName.trim();
@@ -113,8 +113,22 @@
       result.budgets[month] = { total: budget.total, categories };
     }
     const socialInput=input.version===1 ? (input.demo===true?S.demo():{people:[],favors:[],reminders:[]}) : input;
-    Object.assign(result,S.validate(socialInput,validDate,result.entries));
+    Object.assign(result,S.validate(input.version<4?S.migrateProjects(socialInput):socialInput,validDate,result.entries));
     return result;
+  }
+  function removeRecord(state,kind,id) {
+    const collections={entry:'entries',favor:'favors',person:'people',reminder:'reminders',project:'favorProjects'};
+    if(!Object.hasOwn(collections,kind))throw new Error('未知记录类型');
+    const collection=collections[kind];
+    const record=state[collection].find(item=>item.id===id);
+    if(!record)throw new Error('记录已不存在，请刷新后再试');
+    if(kind==='person'&&(state.favors.some(item=>item.personId===id)||state.reminders.some(item=>item.personId===id)))throw new Error('请先解除联系人的人情和提醒关联');
+    if(kind==='project'&&state.favors.some(item=>item.projectId===id))throw new Error('项目已有记录，请先将记录移出此项目');
+    const next=clone(state);
+    next[collection]=next[collection].filter(item=>item.id!==id);
+    if(kind==='favor'&&record.ledgerEntryId)next.entries=next.entries.filter(item=>item.id!==record.ledgerEntryId);
+    if(kind==='entry')next.favors=next.favors.filter(item=>item.ledgerEntryId!==id);
+    return next;
   }
   function csv(entries) {
     const cell = value => {
@@ -125,5 +139,5 @@
     const header = ['日期', '类型', '分类', '金额（元）', '备注'];
     return '\uFEFF' + [header, ...entries.map(entry => [entry.date, entry.type === 'expense' ? '支出' : '收入', CATEGORIES.find(category => category.id === entry.category).name, (entry.amount / 100).toFixed(2), entry.note])].map(row => row.map(cell).join(',')).join('\r\n');
   }
-  return { VERSION, MAX_CENTS, CATEGORIES, ACCOUNTS, DEFAULT_BUDGET, clone, pad, localDate, validDate, validMonth, parseMoney, money, shiftMonth, monthEntries, sortEntries, totals, categoryTotals, makeEmpty, makeDemo, validateState, csv };
+  return { VERSION, MAX_CENTS, CATEGORIES, ACCOUNTS, DEFAULT_BUDGET, clone, pad, localDate, validDate, validMonth, parseMoney, money, shiftMonth, monthEntries, sortEntries, totals, categoryTotals, makeEmpty, makeDemo, validateState, removeRecord, csv };
 });

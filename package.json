@@ -1,13 +1,13 @@
 {
   "name": "shiji-ledger",
-  "version": "0.5.3",
+  "version": "0.5.5",
   "private": true,
   "description": "拾记：可以部署到 GitHub Pages 的清爽个人账本",
   "scripts": {
     "start": "node scripts/serve.cjs",
     "build": "node scripts/build.cjs",
-    "test": "node --test tests/core.test.cjs tests/social.test.cjs tests/filters.test.cjs tests/anniversaries.test.cjs tests/pwa.test.cjs tests/install.test.cjs tests/lunar.test.cjs tests/projects.test.cjs tests/calendar.test.cjs",
-    "check": "node --check lunar-data.js && node --check lunar.js && node --check calendar-tools.js && node --check calendar-ui.js && node --check core.js && node --check icons.js && node --check paper.js && node --check render.js && node --check app.js && node --check social-core.js && node --check social-render.js && node --check social.js && node --check install-core.js && node --check pwa.js && node --check guide.js && node --check sw.js && node --check scripts/build.cjs"
+    "test": "node --test tests/core.test.cjs tests/social.test.cjs tests/filters.test.cjs tests/anniversaries.test.cjs tests/pwa.test.cjs tests/install.test.cjs tests/lunar.test.cjs tests/projects.test.cjs tests/calendar.test.cjs tests/deletion.test.cjs tests/swipe.test.cjs tests/backup.test.cjs tests/social-flow.test.cjs",
+    "check": "node --check lunar-data.js && node --check lunar.js && node --check calendar-tools.js && node --check calendar-ui.js && node --check core.js && node --check backup.js && node --check icons.js && node --check paper.js && node --check render.js && node --check app.js && node --check social-core.js && node --check social-render.js && node --check social.js && node --check install-core.js && node --check pwa.js && node --check guide.js && node --check swipe.js && node --check compact-select.js && node --check sw.js && node --check scripts/build.cjs"
   },
   "engines": {
     "node": ">=18"

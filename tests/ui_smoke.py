@@ -3,6 +3,8 @@
 Requires Python Playwright and a Chromium installation. Screenshots go to .preview/.
 """
 import json
+import csv
+import io
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
@@ -52,13 +54,8 @@ def main():
         page.goto(URL)
         expect(page.locator('.ledger-balance')).to_be_visible()
         expect(page.locator('.navigation a')).to_have_count(3)
-        assert len(read_state(page)['entries']) == 0
-        assert not read_state(page)['demo']
-        go(page, 'settings')
-        page.locator('[data-action=reset-demo]').click()
-        page.locator('#confirm-button').click()
-        expect(page.locator('.ledger-balance')).to_be_visible()
         assert len(read_state(page)['entries']) == 3
+        assert read_state(page)['demo']
         page.screenshot(path=str(OUT / 'desktop.png'), full_page=True)
         baseline = read_state(page)
         baseline_count = len(baseline['entries'])
@@ -81,12 +78,12 @@ def main():
         go(page, 'transactions')
         page.locator('#search-input').fill('浏览器验证：咖啡')
         expect(page.locator('.ledger-table tbody tr')).to_have_count(1)
-        page.locator('[data-action=edit-entry]').click()
+        page.locator('.desktop-ledger-rows [data-action=edit-entry]').click()
         page.locator('#entry-amount').fill('19.99')
         page.locator('#entry-form button[type=submit]').click()
         assert read_state(page)['entries'][-1]['amount'] == 1999
         expect(page.locator('.ledger-table')).to_contain_text('19.99')
-        page.locator('[data-action=edit-entry]').click()
+        page.locator('.desktop-ledger-rows [data-action=edit-entry]').click()
         page.locator('#delete-entry').click()
         expect(page.locator('#confirm-dialog')).to_be_visible()
         page.locator('#confirm-button').click()
@@ -114,9 +111,10 @@ def main():
 
         # Filter, page and CSV contents reflect the same result.
         page.locator('#search-input').fill('')
-        expect(page.locator('.ledger-table tbody tr')).to_have_count(10)
+        expect(page.locator('.ledger-table tbody tr')).to_have_count(min(10, baseline_count + 2))
         page.locator('[data-filter-type=income]').click()
-        page.locator('#category-filter').select_option('bonus')
+        page.locator('[data-select-id="category-filter"] .compact-select-trigger').click()
+        page.locator('.compact-select-dialog').get_by_role('option', name='奖金', exact=True).click()
         expect(page.locator('.ledger-table tbody tr')).to_have_count(2)
         with page.expect_download() as event:
             page.locator('[data-action=export-csv]').click()
@@ -149,11 +147,12 @@ def main():
         page.locator('[data-theme-option=blue]').click()
         expect(page.locator('body')).to_have_attribute('data-theme', 'blue')
         with page.expect_download() as event:
-            page.locator('.settings-stack [data-action=export-json]').click()
-        backup_path = OUT / 'test-backup.json'
+            page.locator('.settings-stack [data-action=export-backup]').click()
+        backup_path = OUT / 'test-backup.csv'
         event.value.save_as(str(backup_path))
-        saved = json.loads(backup_path.read_text(encoding='utf-8'))
-        assert len(saved['entries']) == baseline_count + 2
+        saved = list(csv.DictReader(io.StringIO(backup_path.read_text(encoding='utf-8-sig'))))
+        assert len([row for row in saved if row['记录类型'] == '流水']) == baseline_count + 2
+        page.locator('.settings-data-options summary').click()
         page.locator('.settings-stack [data-action=clear-data]').click()
         page.locator('#confirm-button').click()
         page.reload()
